@@ -1,0 +1,45 @@
+<?php
+use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
+
+$t = $this->texte;
+?>
+<?php foreach ($this->mannschaften as $id => $mannschaft): ?>
+  <div class="sl-meldeliste">
+    <div class="sl-scroll">
+    <table class="sl-meldeliste-tabelle">
+      <caption><?= $mannschaft['title'] ?><?php if ($mannschaft['zurueckgezogen']): ?> <span class="sl-zusatz">(<?= $t['zurueckgezogen'] ?>)</span><?php endif; ?></caption>
+      <?php if ($this->listen[$id]): ?>
+        <thead>
+          <tr>
+            <th class="sl-zahl">#</th>
+            <th class="sl-titel"><?= $t['titel'] ?></th>
+            <th class="sl-name"><?= $t['spieler'] ?></th>
+            <th class="sl-zahl"><?= $t['dwz'] ?></th>
+            <th class="sl-zahl"><?= $t['elo'] ?></th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach ($this->listen[$id] as $s): ?>
+            <tr>
+              <td class="sl-zahl"><?= $s['rang'] ?></td>
+              <td class="sl-titel"><?= $s['titel'] ?></td>
+              <td class="sl-name"><?= Schachligen::name($s) ?></td>
+              <td class="sl-zahl"><?= (int) $s['dwz'] > 0 ? $s['dwz'].((int) $s['dwzIndex'] > 0 ? '-'.$s['dwzIndex'] : '') : '' ?></td>
+              <td class="sl-zahl"><?= (int) $s['elo'] > 0 ? $s['elo'] : '' ?></td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      <?php else: ?>
+        <tbody><tr><td><?= $t['keineMeldung'] ?></td></tr></tbody>
+      <?php endif; ?>
+    </table>
+    </div>
+    <?php if ($mannschaft['kapitaen'] || $mannschaft['spiellokal'] || $mannschaft['hinweis']): ?>
+      <dl class="sl-angaben">
+        <?php if ($mannschaft['kapitaen']): ?><dt><?= $t['kapitaen'] ?></dt><dd><?= $mannschaft['kapitaen'] ?></dd><?php endif; ?>
+        <?php if ($mannschaft['spiellokal']): ?><dt><?= $t['spiellokal'] ?></dt><dd><?= nl2br($mannschaft['spiellokal'], false) ?></dd><?php endif; ?>
+        <?php if ($mannschaft['hinweis']): ?><dd class="sl-zusatz"><?= nl2br($mannschaft['hinweis'], false) ?></dd><?php endif; ?>
+      </dl>
+    <?php endif; ?>
+  </div>
+<?php endforeach; ?>

@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Schachligen für Contao Open Source CMS
+ *
+ * @author    Frank Hoppe
+ * @license   LGPL-3.0-or-later
+ */
+
+$GLOBALS['TL_LANG']['tl_module']['schachligen_legend'] = 'Schachligen';
+
+$GLOBALS['TL_LANG']['tl_module']['schachligen_wettbewerbe'] = array('Wettbewerbe', 'Diese Wettbewerbe darf das Modul zeigen. Ohne Auswahl sind es alle veröffentlichten. Angezeigt wird der erste in der Reihenfolge des Backend-Baums, solange der Besucher nichts anderes wählt.');
+$GLOBALS['TL_LANG']['tl_module']['schachligen_auswahl'] = array('Wettbewerbsauswahl anzeigen', 'Über den Ausgaben eine Auswahlliste der Wettbewerbe ausgeben (z. B. für frühere Saisons).');
+$GLOBALS['TL_LANG']['tl_module']['schachligen_ausgaben'] = array('Ausgaben', 'Welche Ausgaben je Liga bzw. Staffel erscheinen, in der hier eingestellten Reihenfolge.');
+$GLOBALS['TL_LANG']['tl_module']['schachligen_offen'] = array('Aufgeklappt', 'Diese Ausgaben sind beim Laden der Seite aufgeklappt, alle anderen zugeklappt.');
+$GLOBALS['TL_LANG']['tl_module']['schachligen_unveroeffentlicht'] = 'unveröffentlicht';
+
+$GLOBALS['TL_LANG']['tl_module']['schachligen_ausgabenliste'] = array
+(
+	'navigation'   => 'Übersicht aller Ligen (Sprungmarken)',
+	'tabelle'      => 'Tabelle',
+	'kreuztabelle' => 'Kreuztabelle',
+	'runden'       => 'Spielplan und Ergebnisse je Runde',
+	'einzel'       => 'Einzelergebnisse aller Bretter',
+	'fortschritt'  => 'Fortschrittstabelle der Spieler',
+	'statistik'    => 'Spielerstatistik (DWZ-Leistung)',
+	'meldelisten'  => 'Meldelisten der Mannschaften',
+);

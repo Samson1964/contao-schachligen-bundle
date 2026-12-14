@@ -1,0 +1,6 @@
+# Nicht mit ins Composer-Archiv aufnehmen
+package-metadata.yml export-ignore
+phpunit.xml.dist export-ignore
+pruefstand export-ignore
+tests export-ignore
+.gitattributes export-ignore

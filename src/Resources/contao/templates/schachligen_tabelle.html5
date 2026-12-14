@@ -1,0 +1,52 @@
+<?php
+use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
+
+$t = $this->texte;
+$aktive = count(array_filter($this->zeilen, static fn ($z) => null !== $z['rang']));
+?>
+<div class="sl-scroll">
+<table class="sl-tabelle-tabelle">
+  <thead>
+    <tr>
+      <th class="sl-rang" title="<?= $t['rang'] ?>"><?= $t['rangKurz'] ?></th>
+      <th class="sl-name"><?= $t['mannschaft'] ?></th>
+      <th class="sl-zahl" title="<?= $t['spieleLang'] ?>"><?= $t['spiele'] ?></th>
+      <th class="sl-zahl" title="<?= $t['siegeLang'] ?>"><?= $t['siege'] ?></th>
+      <th class="sl-zahl" title="<?= $t['remisLang'] ?>"><?= $t['remis'] ?></th>
+      <th class="sl-zahl" title="<?= $t['niederlagenLang'] ?>"><?= $t['niederlagen'] ?></th>
+      <th class="sl-zahl" title="<?= $t['mpLang'] ?>"><?= $t['mp'] ?></th>
+      <th class="sl-zahl" title="<?= $t['bpLang'] ?>"><?= $t['bp'] ?></th>
+      <?php if ($this->berliner): ?><th class="sl-zahl" title="<?= $t['bwLang'] ?>"><?= $t['bw'] ?></th><?php endif; ?>
+    </tr>
+  </thead>
+  <tbody>
+    <?php foreach ($this->zeilen as $i => $z): ?>
+      <?php
+        $klasse = array();
+        $titel = '';
+
+        if (null === $z['rang']) {
+            $klasse[] = 'sl-raus';
+        } elseif ($i < $this->aufsteiger) {
+            $klasse[] = 'sl-auf';
+            $titel = $t['aufsteiger'];
+        } elseif ($i >= $aktive - $this->absteiger) {
+            $klasse[] = 'sl-ab';
+            $titel = $t['absteiger'];
+        }
+      ?>
+      <tr<?php if ($klasse): ?> class="<?= implode(' ', $klasse) ?>"<?php endif; ?><?php if ($titel): ?> title="<?= $titel ?>"<?php endif; ?>>
+        <td class="sl-rang"><?= null === $z['rang'] ? '–' : $z['rang'].'.' ?></td>
+        <td class="sl-name"><?= $z['title'] ?><?php if ($z['zurueckgezogen']): ?> <span class="sl-zusatz">(<?= $t['zurueckgezogen'] ?>)</span><?php endif; ?></td>
+        <td class="sl-zahl"><?= $z['spiele'] ?></td>
+        <td class="sl-zahl"><?= $z['siege'] ?></td>
+        <td class="sl-zahl"><?= $z['remis'] ?></td>
+        <td class="sl-zahl"><?= $z['niederlagen'] ?></td>
+        <td class="sl-zahl sl-mp"><?= Schachligen::punkte($z['mp']) ?>:<?= Schachligen::punkte($z['mpGegen']) ?></td>
+        <td class="sl-zahl"><?= Schachligen::punkte($z['bp']) ?></td>
+        <?php if ($this->berliner): ?><td class="sl-zahl"><?= Schachligen::punkte($z['bw']) ?></td><?php endif; ?>
+      </tr>
+    <?php endforeach; ?>
+  </tbody>
+</table>
+</div>

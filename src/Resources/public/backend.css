@@ -1,0 +1,20 @@
+/*
+ * Schachligen – Ergänzung für das Backend von Contao 4.13
+ *
+ * Contao 4.13 kennt nur die Breitenklasse w50; die Brettfelder einer Paarung
+ * stehen aber zu dritt in einer Zeile (Heim, Ergebnis, Gast). Contao 5 bringt
+ * w33 selbst mit, dort wird diese Datei gar nicht eingebunden.
+ */
+
+.tl_formbody_edit .sl-brett.w33 {
+	float: left;
+	width: calc(33.333% - 30px);
+	min-height: 80px;
+}
+
+@media (max-width: 767px) {
+	.tl_formbody_edit .sl-brett.w33 {
+		float: none;
+		width: calc(100% - 30px);
+	}
+}

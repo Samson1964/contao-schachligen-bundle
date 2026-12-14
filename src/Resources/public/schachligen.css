@@ -1,0 +1,199 @@
+/*
+ * Schachligen – Grundgestaltung der Frontend-Ausgabe
+ *
+ * Bewusst zurückhaltend: Schriften und Farben kommen vom Seitenlayout, hier
+ * stehen nur Abstände, Ausrichtung und Markierungen. Eigene Anpassungen
+ * gehören in die Stylesheets des Themes; alle Klassen beginnen mit "sl-".
+ */
+
+.mod_schachligen_wettbewerb .sl-auswahl {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .5em;
+	margin-bottom: 1em;
+}
+
+.mod_schachligen_wettbewerb .sl-saison {
+	opacity: .7;
+}
+
+.mod_schachligen_wettbewerb .sl-navigation ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .25em 1em;
+	list-style: none;
+	margin: 0 0 1.5em;
+	padding: 0;
+}
+
+.mod_schachligen_wettbewerb .sl-navigation li.sl-tiefe-1 {
+	flex-basis: 100%;
+	font-weight: bold;
+	margin-top: .5em;
+}
+
+.mod_schachligen_wettbewerb .sl-liga {
+	margin-bottom: 2em;
+	scroll-margin-top: 1em;
+}
+
+.mod_schachligen_wettbewerb .sl-ausgabe {
+	margin: .5em 0;
+	border: 1px solid rgba(0, 0, 0, .12);
+	border-radius: 4px;
+	padding: .25em .75em;
+}
+
+.mod_schachligen_wettbewerb .sl-ausgabe > summary {
+	cursor: pointer;
+	font-weight: bold;
+	padding: .25em 0;
+}
+
+.mod_schachligen_wettbewerb .sl-ausgabe[open] > summary {
+	margin-bottom: .5em;
+}
+
+/* Breite Tabellen auf schmalen Bildschirmen seitlich verschiebbar */
+.mod_schachligen_wettbewerb .sl-scroll {
+	overflow-x: auto;
+	margin-bottom: 1em;
+	-webkit-overflow-scrolling: touch;
+}
+
+.mod_schachligen_wettbewerb table {
+	border-collapse: collapse;
+	width: auto;
+	min-width: 50%;
+	font-variant-numeric: tabular-nums;
+}
+
+.mod_schachligen_wettbewerb caption {
+	text-align: left;
+	font-weight: bold;
+	padding: .25em 0;
+}
+
+.mod_schachligen_wettbewerb th,
+.mod_schachligen_wettbewerb td {
+	padding: .2em .5em;
+	border-bottom: 1px solid rgba(0, 0, 0, .08);
+	vertical-align: top;
+	white-space: nowrap;
+}
+
+.mod_schachligen_wettbewerb th {
+	text-align: left;
+	font-weight: bold;
+}
+
+.mod_schachligen_wettbewerb .sl-zahl,
+.mod_schachligen_wettbewerb .sl-rang {
+	text-align: right;
+}
+
+.mod_schachligen_wettbewerb .sl-zelle,
+.mod_schachligen_wettbewerb .sl-ergebnis,
+.mod_schachligen_wettbewerb .sl-trenner {
+	text-align: center;
+}
+
+.mod_schachligen_wettbewerb .sl-name {
+	white-space: normal;
+	min-width: 10em;
+}
+
+/* Tabelle: Auf- und Abstiegsplätze, zurückgezogene Mannschaften */
+.mod_schachligen_wettbewerb tr.sl-auf td {
+	background: rgba(40, 160, 70, .12);
+}
+
+.mod_schachligen_wettbewerb tr.sl-ab td {
+	background: rgba(200, 50, 50, .10);
+}
+
+.mod_schachligen_wettbewerb tr.sl-raus td {
+	opacity: .55;
+	text-decoration: line-through;
+}
+
+.mod_schachligen_wettbewerb tr.sl-raus td.sl-rang {
+	text-decoration: none;
+}
+
+/* Kreuztabelle */
+.mod_schachligen_wettbewerb .sl-kreuz .sl-zelle {
+	min-width: 2.2em;
+	border-left: 1px solid rgba(0, 0, 0, .08);
+}
+
+.mod_schachligen_wettbewerb .sl-kreuz .sl-diagonale {
+	background: rgba(0, 0, 0, .12);
+}
+
+.mod_schachligen_wettbewerb .sl-kreuz .sl-gast {
+	opacity: .8;
+}
+
+/* Runden */
+.mod_schachligen_wettbewerb .sl-runde-titel {
+	margin: 1em 0 .25em;
+}
+
+.mod_schachligen_wettbewerb .sl-heim {
+	text-align: right;
+}
+
+.mod_schachligen_wettbewerb .sl-paarungen .sl-heim,
+.mod_schachligen_wettbewerb .sl-paarungen .sl-gast {
+	white-space: normal;
+}
+
+.mod_schachligen_wettbewerb .sl-offen,
+.mod_schachligen_wettbewerb .sl-zusatz,
+.mod_schachligen_wettbewerb .sl-termin,
+.mod_schachligen_wettbewerb .sl-bemerkung td,
+.mod_schachligen_wettbewerb .sl-spielfrei td {
+	opacity: .7;
+	font-size: .9em;
+}
+
+/* Spielerbilanzen */
+.mod_schachligen_wettbewerb tr.sl-ersatz td {
+	font-style: italic;
+}
+
+.mod_schachligen_wettbewerb .sl-kampflos {
+	opacity: .6;
+}
+
+.mod_schachligen_wettbewerb .sl-titel {
+	font-size: .85em;
+	font-weight: bold;
+}
+
+.mod_schachligen_wettbewerb .sl-plus {
+	color: #2a7a3b;
+}
+
+.mod_schachligen_wettbewerb .sl-minus {
+	color: #b03030;
+}
+
+/* Meldelisten */
+.mod_schachligen_wettbewerb .sl-angaben {
+	margin: -.5em 0 1.5em;
+	font-size: .9em;
+}
+
+.mod_schachligen_wettbewerb .sl-angaben dt {
+	font-weight: bold;
+	float: left;
+	clear: left;
+	margin-right: .5em;
+}
+
+.mod_schachligen_wettbewerb .sl-angaben dd {
+	margin: 0 0 .25em;
+}

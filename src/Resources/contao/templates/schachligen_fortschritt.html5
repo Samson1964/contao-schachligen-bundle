@@ -1,0 +1,45 @@
+<?php
+use Schachbulle\ContaoSchachligenBundle\Classes\Format;
+use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
+
+$t = $this->texte;
+?>
+<?php foreach ($this->mannschaften as $id => $mannschaft): ?>
+  <?php $zeilen = $this->bilanzen[$id] ?? array(); ?>
+  <?php if (!$zeilen) continue; ?>
+  <div class="sl-scroll">
+  <table class="sl-fortschritt-tabelle">
+    <caption><?= $mannschaft['title'] ?></caption>
+    <thead>
+      <tr>
+        <th class="sl-zahl">#</th>
+        <th class="sl-name"><?= $t['spieler'] ?></th>
+        <th class="sl-zahl"><?= $t['dwz'] ?></th>
+        <th class="sl-zahl"><?= $t['elo'] ?></th>
+        <?php for ($r = 1; $r <= $this->rundenzahl; ++$r): ?>
+          <th class="sl-zelle"><?= $r ?></th>
+        <?php endfor; ?>
+        <th class="sl-zahl" title="<?= $t['punkteLang'] ?>"><?= $t['punkte'] ?></th>
+        <th class="sl-zahl"><?= $t['prozent'] ?></th>
+      </tr>
+    </thead>
+    <tbody>
+      <?php foreach ($zeilen as $z): ?>
+        <?php $s = $z['spieler']; ?>
+        <tr<?php if ($z['ersatz']): ?> class="sl-ersatz"<?php endif; ?>>
+          <td class="sl-zahl"><?= $s['rang'] ?></td>
+          <td class="sl-name"><?php if ($s['titel']): ?><span class="sl-titel"><?= $s['titel'] ?></span> <?php endif; ?><?= Schachligen::name($s) ?></td>
+          <td class="sl-zahl"><?= (int) $s['dwz'] > 0 ? $s['dwz'] : '' ?></td>
+          <td class="sl-zahl"><?= (int) $s['elo'] > 0 ? $s['elo'] : '' ?></td>
+          <?php for ($r = 1; $r <= $this->rundenzahl; ++$r): ?>
+            <?php $e = $z['ergebnisse'][$r] ?? null; ?>
+            <td class="sl-zelle<?php if ($e && $e['kampflos']): ?> sl-kampflos<?php endif; ?>"<?php if ($e): ?> title="<?= $t['brett'] ?> <?= $e['brett'] ?>"<?php endif; ?>><?= $e ? str_replace('-', '−', $e['zeichen']) : '' ?></td>
+          <?php endfor; ?>
+          <td class="sl-zahl"><?= $z['partien'] ? Schachligen::punkte($z['punkte']).'/'.$z['partien'] : '' ?></td>
+          <td class="sl-zahl"><?= null !== $z['prozent'] ? Format::dezimal($z['prozent'], 1) : '' ?></td>
+        </tr>
+      <?php endforeach; ?>
+    </tbody>
+  </table>
+  </div>
+<?php endforeach; ?>

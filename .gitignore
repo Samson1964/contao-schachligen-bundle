@@ -1,0 +1,13 @@
+# Composer
+/composer.lock
+/vendor/
+
+# PhpUnit
+/phpunit.xml
+/.phpunit.result.cache
+
+# Private Arbeitsnotiz
+/TODO.md
+
+# Zugangsdaten des Prüfstands
+/pruefstand/*.local.md

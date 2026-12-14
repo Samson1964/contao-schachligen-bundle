@@ -1,0 +1,38 @@
+<?php $t = $this->texte; ?>
+<?php foreach ($this->runden as $runde): ?>
+  <?php $gespielt = array_filter($runde['paarungen'], static fn ($p) => null !== $p['ergebnis'] && !$p['gestrichen']); ?>
+  <?php if (!$gespielt) continue; ?>
+  <div class="sl-runde">
+    <p class="sl-runde-titel"><strong><?= $t['runde'] ?> <?= $runde['runde'] ?></strong><?php if ($runde['termin']): ?> · <?= $runde['termin'] ?><?php endif; ?></p>
+    <?php foreach ($gespielt as $p): ?>
+      <div class="sl-scroll">
+      <table class="sl-bretter">
+        <caption><?= $p['heimTitel'] ?> – <?= $p['gastTitel'] ?> <strong><?= $p['text'] ?></strong><?php if ($p['manuellGrund']): ?> <span class="sl-zusatz">(<?= $p['manuellGrund'] ?>)</span><?php endif; ?></caption>
+        <thead>
+          <tr>
+            <th class="sl-zahl"><?= $t['brett'] ?></th>
+            <th class="sl-name"><?= $p['heimTitel'] ?></th>
+            <th class="sl-zahl"><?= $t['dwz'] ?></th>
+            <th class="sl-ergebnis"></th>
+            <th class="sl-name"><?= $p['gastTitel'] ?></th>
+            <th class="sl-zahl"><?= $t['dwz'] ?></th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach ($p['bretter'] as $b => $brett): ?>
+            <?php if ('' === $brett['ergebnis'] && '' === $brett['heimName'] && '' === $brett['gastName']) continue; ?>
+            <tr>
+              <td class="sl-zahl"><?= $b + 1 ?></td>
+              <td class="sl-name"><?= $brett['heimName'] ?></td>
+              <td class="sl-zahl"><?= $brett['heimDwz'] ?></td>
+              <td class="sl-ergebnis"><?= $brett['text'] ?></td>
+              <td class="sl-name"><?= $brett['gastName'] ?></td>
+              <td class="sl-zahl"><?= $brett['gastDwz'] ?></td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+      </div>
+    <?php endforeach; ?>
+  </div>
+<?php endforeach; ?>

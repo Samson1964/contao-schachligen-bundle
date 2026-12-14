@@ -1,0 +1,41 @@
+<?php
+$t = $this->texte;
+$nummern = array();
+
+foreach ($this->reihenfolge as $i => $z) {
+    $nummern[$z['id']] = $i + 1;
+}
+?>
+<div class="sl-scroll">
+<table class="sl-kreuz">
+  <thead>
+    <tr>
+      <th class="sl-rang"><?= $t['rangKurz'] ?></th>
+      <th class="sl-name"><?= $t['mannschaft'] ?></th>
+      <?php foreach ($this->reihenfolge as $z): ?>
+        <th class="sl-zelle" title="<?= $z['title'] ?>"><?= $nummern[$z['id']] ?></th>
+      <?php endforeach; ?>
+      <th class="sl-zahl" title="<?= $t['mpLang'] ?>"><?= $t['mp'] ?></th>
+      <th class="sl-zahl" title="<?= $t['bpLang'] ?>"><?= $t['bp'] ?></th>
+    </tr>
+  </thead>
+  <tbody>
+    <?php foreach ($this->reihenfolge as $zeile): ?>
+      <tr<?php if ($zeile['zurueckgezogen']): ?> class="sl-raus"<?php endif; ?>>
+        <td class="sl-rang"><?= null === $zeile['rang'] ? '–' : $zeile['rang'].'.' ?></td>
+        <td class="sl-name"><?= $zeile['title'] ?></td>
+        <?php foreach ($this->reihenfolge as $spalte): ?>
+          <?php if ($zeile['id'] === $spalte['id']): ?>
+            <td class="sl-zelle sl-diagonale" aria-hidden="true"></td>
+          <?php else: ?>
+            <?php $eintraege = $this->zellen[$zeile['id']][$spalte['id']] ?? array(); ?>
+            <td class="sl-zelle"><?php foreach ($eintraege as $k => $e): ?><?php if ($k > 0): ?><br><?php endif; ?><span class="<?= $e['heim'] ? 'sl-heim' : 'sl-gast' ?>" title="<?= $t['runde'] ?> <?= $e['runde'] ?>"><?= '' !== $e['text'] ? $e['text'] : '·' ?></span><?php endforeach; ?></td>
+          <?php endif; ?>
+        <?php endforeach; ?>
+        <td class="sl-zahl sl-mp"><?= \Schachbulle\ContaoSchachligenBundle\Module\Schachligen::punkte($zeile['mp']) ?></td>
+        <td class="sl-zahl"><?= \Schachbulle\ContaoSchachligenBundle\Module\Schachligen::punkte($zeile['bp']) ?></td>
+      </tr>
+    <?php endforeach; ?>
+  </tbody>
+</table>
+</div>

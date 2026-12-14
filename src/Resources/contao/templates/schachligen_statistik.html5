@@ -1,0 +1,44 @@
+<?php
+use Schachbulle\ContaoSchachligenBundle\Classes\Format;
+use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
+
+$t = $this->texte;
+?>
+<?php foreach ($this->mannschaften as $id => $mannschaft): ?>
+  <?php $zeilen = array_filter($this->bilanzen[$id] ?? array(), static fn ($z) => $z['partien'] > 0); ?>
+  <?php if (!$zeilen) continue; ?>
+  <div class="sl-scroll">
+  <table class="sl-statistik-tabelle">
+    <caption><?= $mannschaft['title'] ?></caption>
+    <thead>
+      <tr>
+        <th class="sl-zahl">#</th>
+        <th class="sl-name"><?= $t['spieler'] ?></th>
+        <th class="sl-zahl"><?= $t['dwz'] ?></th>
+        <th class="sl-zahl" title="<?= $t['punkteLang'] ?>"><?= $t['punkte'] ?></th>
+        <th class="sl-zahl"><?= $t['partien'] ?></th>
+        <th class="sl-zahl" title="<?= $t['gegnerschnittLang'] ?>"><?= $t['gegnerschnitt'] ?></th>
+        <th class="sl-zahl" title="<?= $t['erwartungLang'] ?>"><?= $t['erwartung'] ?></th>
+        <th class="sl-zahl" title="<?= $t['differenzLang'] ?>"><?= $t['differenz'] ?></th>
+        <th class="sl-zahl" title="<?= $t['leistungLang'] ?>"><?= $t['leistung'] ?></th>
+      </tr>
+    </thead>
+    <tbody>
+      <?php foreach ($zeilen as $z): ?>
+        <?php $s = $z['spieler']; ?>
+        <tr<?php if ($z['ersatz']): ?> class="sl-ersatz"<?php endif; ?>>
+          <td class="sl-zahl"><?= $s['rang'] ?></td>
+          <td class="sl-name"><?php if ($s['titel']): ?><span class="sl-titel"><?= $s['titel'] ?></span> <?php endif; ?><?= Schachligen::name($s) ?></td>
+          <td class="sl-zahl"><?= (int) $s['dwz'] > 0 ? $s['dwz'] : '' ?></td>
+          <td class="sl-zahl"><?= Schachligen::punkte($z['punkte']) ?></td>
+          <td class="sl-zahl"><?= $z['partien'] ?></td>
+          <td class="sl-zahl"><?= $z['gegnerschnitt'] ?? '' ?></td>
+          <td class="sl-zahl"><?= null !== $z['erwartung'] ? Format::dezimal($z['erwartung'], 2) : '' ?></td>
+          <td class="sl-zahl"><?php if (null !== $z['erwartung']): ?><?php $d = $z['dwzPunkte'] - $z['erwartung']; ?><span class="<?= $d >= 0 ? 'sl-plus' : 'sl-minus' ?>"><?= ($d >= 0 ? '+' : '−').Format::dezimal(abs($d), 2) ?></span><?php endif; ?></td>
+          <td class="sl-zahl"><?= $z['leistung'] ?? '' ?></td>
+        </tr>
+      <?php endforeach; ?>
+    </tbody>
+  </table>
+  </div>
+<?php endforeach; ?>

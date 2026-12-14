@@ -1,0 +1,17 @@
+# Quelle für die Metadaten im Contao Manager (contao/package-metadata).
+# Änderungen hier werden von Claude in den Fork übertragen.
+# Der englische Block wird beim Abgleich ergänzt, falls er fehlt.
+
+de:
+    title: Schachligen
+    description: >
+        Verwaltet Schach-Mannschaftsmeisterschaften mit beliebig gegliederten Ligen
+        und Staffeln, Meldelisten, Spielplan nach Berger und Ergebnissen. Ein
+        Frontend-Modul zeigt je Wettbewerb Tabellen, Kreuztabellen, Runden,
+        Einzelergebnisse und Spielerstatistiken aller Staffeln.
+    keywords:
+        - Schach
+        - Liga
+        - Mannschaftskampf
+        - Tabelle
+        - Kreuztabelle
