@@ -9,6 +9,7 @@ declare(strict_types=1);
  * @license   LGPL-3.0-or-later
  */
 
+use Schachbulle\ContaoSchachligenBundle\Classes\Wertung;
 use Schachbulle\ContaoSchachligenBundle\Dca\Modul;
 use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
 
@@ -20,7 +21,7 @@ use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
  */
 $GLOBALS['TL_DCA']['tl_module']['palettes']['schachligen_wettbewerb'] =
 	'{title_legend},name,headline,type;'
-	.'{schachligen_legend},schachligen_wettbewerbe,schachligen_auswahl,schachligen_ausgaben,schachligen_offen;'
+	.'{schachligen_legend},schachligen_wettbewerbe,schachligen_auswahl,schachligen_ausgaben,schachligen_offen,schachligen_wertung;'
 	.'{template_legend:hide},customTpl;'
 	.'{protected_legend:hide},protected;'
 	.'{expert_legend:hide},'.(isset($GLOBALS['TL_DCA']['tl_module']['fields']['guests']) ? 'guests,' : '').'cssID';
@@ -62,4 +63,18 @@ $GLOBALS['TL_DCA']['tl_module']['fields']['schachligen_offen'] = array
 	'reference'               => &$GLOBALS['TL_LANG']['tl_module']['schachligen_ausgabenliste'],
 	'eval'                    => array('multiple'=>true, 'tl_class'=>'w50'),
 	'sql'                     => "blob NULL"
+);
+
+/*
+ * Leer bei Modulen aus 0.1.0; Wertung::modus() setzt dann die Vorgabe ein
+ */
+$GLOBALS['TL_DCA']['tl_module']['fields']['schachligen_wertung'] = array
+(
+	'exclude'                 => true,
+	'default'                 => Wertung::VORGABE,
+	'inputType'               => 'select',
+	'options'                 => Wertung::MODI,
+	'reference'               => &$GLOBALS['TL_LANG']['tl_module']['schachligen_wertungsliste'],
+	'eval'                    => array('tl_class'=>'w50 clr'),
+	'sql'                     => "varchar(8) NOT NULL default ''"
 );

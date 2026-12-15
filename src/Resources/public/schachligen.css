@@ -173,6 +173,11 @@
 	font-weight: bold;
 }
 
+/* Elo, die in der Spalte „DWZ/Elo“ nur mangels DWZ steht */
+.mod_schachligen_wettbewerb .sl-elo-ersatz {
+	font-style: italic;
+}
+
 .mod_schachligen_wettbewerb .sl-plus {
 	color: #2a7a3b;
 }

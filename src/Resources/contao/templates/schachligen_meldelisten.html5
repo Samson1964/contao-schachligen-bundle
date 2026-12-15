@@ -14,8 +14,7 @@ $t = $this->texte;
             <th class="sl-zahl">#</th>
             <th class="sl-titel"><?= $t['titel'] ?></th>
             <th class="sl-name"><?= $t['spieler'] ?></th>
-            <th class="sl-zahl"><?= $t['dwz'] ?></th>
-            <th class="sl-zahl"><?= $t['elo'] ?></th>
+            <?php foreach ($this->wertung as $spalte): ?><th class="sl-zahl"><?= Schachligen::wertungskopf($spalte, $t) ?></th><?php endforeach; ?>
           </tr>
         </thead>
         <tbody>
@@ -24,8 +23,7 @@ $t = $this->texte;
               <td class="sl-zahl"><?= $s['rang'] ?></td>
               <td class="sl-titel"><?= $s['titel'] ?></td>
               <td class="sl-name"><?= Schachligen::name($s) ?></td>
-              <td class="sl-zahl"><?= (int) $s['dwz'] > 0 ? $s['dwz'].((int) $s['dwzIndex'] > 0 ? '-'.$s['dwzIndex'] : '') : '' ?></td>
-              <td class="sl-zahl"><?= (int) $s['elo'] > 0 ? $s['elo'] : '' ?></td>
+              <?= Schachligen::wertungszellen($s, $this->wertung, $t, true) ?>
             </tr>
           <?php endforeach; ?>
         </tbody>

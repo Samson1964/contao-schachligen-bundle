@@ -20,7 +20,7 @@
   <?php endif; ?>
 
   <div class="sl-wettbewerb">
-    <p class="sl-wettbewerb-titel"><strong><?= $this->aktuell['title'] ?></strong><?php if ($this->aktuell['saison']): ?> <span class="sl-saison"><?= $this->aktuell['saison'] ?></span><?php endif; ?></p>
+    <p class="sl-wettbewerb-titel"><strong><?= $this->aktuell['title'] ?></strong><?php if ($this->aktuell['saisonZusatz'] ?? ''): ?> <span class="sl-saison"><?= $this->aktuell['saisonZusatz'] ?></span><?php endif; ?></p>
     <?php if ($this->aktuell['hinweis']): ?>
       <div class="sl-hinweis"><?= $this->aktuell['hinweis'] ?></div>
     <?php endif; ?>

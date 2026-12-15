@@ -190,6 +190,34 @@ class AuswertungTest extends TestCase
 	}
 
 	/**
+	 * Mit „elo“ rechnen Gegnerschnitt und Erwartung mit der Elo (Ticket #4).
+	 */
+	public function testSpielerbilanzenNachElo(): void
+	{
+		// Elo liegt bei allen 100 über der DWZ
+		$spieler = array_map(static fn (array $s): array => array('elo' => $s['dwz'] + 100) + $s, $this->spieler());
+		$auswertung = new Auswertung($this->mannschaften(), $this->paarungen(), array('bretter' => 4), $spieler);
+
+		// Spieler 12 (DWZ 1900, Elo 2000) gegen 1500 und 1850 DWZ, also 1600 und 1950 Elo
+		$zeile = $auswertung->spielerbilanzen('elo')[1][1];
+		$this->assertSame(1775, $zeile['gegnerschnitt']);
+		$this->assertEqualsWithDelta(
+			Auswertung::erwartung(2000, 1600) + Auswertung::erwartung(2000, 1950),
+			$zeile['erwartung'],
+			0.0001
+		);
+
+		// Vorgabe bleibt die DWZ
+		$this->assertSame(1675, $auswertung->spielerbilanzen()[1][1]['gegnerschnitt']);
+
+		// Ohne Elo-Zahlen gibt es nach Elo nichts zu rechnen
+		$zeile = $this->auswertung(array('bp'))->spielerbilanzen('elo')[1][1];
+		$this->assertNull($zeile['gegnerschnitt']);
+		$this->assertNull($zeile['erwartung']);
+		$this->assertSame(2, $zeile['partien']);
+	}
+
+	/**
 	 * Leistung und Erwartung an einfachen Fällen.
 	 */
 	public function testLeistungUndErwartung(): void

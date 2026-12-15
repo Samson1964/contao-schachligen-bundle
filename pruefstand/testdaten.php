@@ -151,7 +151,8 @@ $knoten = static function (int $pid, int $sorting, string $titel, string $alias,
 	));
 };
 
-$wettbewerb = $knoten(0, 999999, '[Test] Schachligen-Prüfstand', 'sl-pruefstand', array('saison' => '2026/27'));
+// Saison absichtlich auch im Titel: darf im Frontend nur einmal erscheinen (Ticket #5)
+$wettbewerb = $knoten(0, 999999, '[Test] Schachligen-Prüfstand 2026/27', 'sl-pruefstand', array('saison' => '2026/27'));
 $landesliga = $knoten($wettbewerb, 128, 'Landesliga', 'sl-test-landesliga', array('aufsteiger' => 1, 'absteiger' => 2, 'kurztitel' => 'LL'));
 $stadtliga = $knoten($wettbewerb, 256, 'Stadtliga', 'sl-test-stadtliga', array('hinweis' => '<p>Zwei Staffeln auf einer Ebene.</p>'));
 $staffelA = $knoten($stadtliga, 128, 'Stadtliga A', 'sl-test-stadtliga-a', array('bretter' => 6, 'aufsteiger' => 1, 'absteiger' => 1, 'rundentermine' => "13.09.2026\n04.10.2026\n01.11.2026\n22.11.2026\n13.12.2026"));
@@ -189,12 +190,16 @@ $mannschaftAnlegen = static function (int $liga, int $los, string $verein, int $
 	for ($r = 1; $r <= $anzahl; ++$r)
 	{
 		$dwz = max(1000, $basis - 25 * $r + mt_rand(-60, 60));
+		// In starken Mannschaften ein ausländischer GM ohne DWZ, nur mit Elo
+		// (Ticket #4: Elo als Ersatz in der Spalte „DWZ/Elo“)
+		$ohneDwz = $basis > 2150 && 2 === $r;
 		einfuegen($db, 'tl_schachligen_spieler', array
 		(
 			'pid' => $id, 'tstamp' => $jetzt, 'rang' => $nummer * 100 + $r,
-			'titel' => ($basis > 2150 && 1 === $r) ? 'FM' : '',
+			'titel' => $ohneDwz ? 'GM' : (($basis > 2150 && 1 === $r) ? 'FM' : ''),
 			'vorname' => $vornamen[mt_rand(0, 19)], 'nachname' => $nachnamen[mt_rand(0, 23)],
-			'dwz' => $dwz, 'dwzIndex' => mt_rand(5, 150), 'elo' => $dwz > 1700 ? $dwz + mt_rand(-40, 40) : 0,
+			'dwz' => $ohneDwz ? 0 : $dwz, 'dwzIndex' => $ohneDwz ? 0 : mt_rand(5, 150),
+			'elo' => $ohneDwz ? 2534 : ($dwz > 1700 ? $dwz + mt_rand(-40, 40) : 0),
 			'published' => '1',
 		));
 	}

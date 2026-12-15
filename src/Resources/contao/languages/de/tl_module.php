@@ -15,6 +15,14 @@ $GLOBALS['TL_LANG']['tl_module']['schachligen_wettbewerbe'] = array('Wettbewerbe
 $GLOBALS['TL_LANG']['tl_module']['schachligen_auswahl'] = array('Wettbewerbsauswahl anzeigen', 'Über den Ausgaben eine Auswahlliste der Wettbewerbe ausgeben (z. B. für frühere Saisons).');
 $GLOBALS['TL_LANG']['tl_module']['schachligen_ausgaben'] = array('Ausgaben', 'Welche Ausgaben je Liga bzw. Staffel erscheinen, in der hier eingestellten Reihenfolge.');
 $GLOBALS['TL_LANG']['tl_module']['schachligen_offen'] = array('Aufgeklappt', 'Diese Ausgaben sind beim Laden der Seite aufgeklappt, alle anderen zugeklappt.');
+$GLOBALS['TL_LANG']['tl_module']['schachligen_wertung'] = array('Wertungszahlen', 'Welche Wertungszahlen Einzelergebnisse, Meldelisten, Fortschrittstabelle und Spielerstatistik zeigen. Gegnerschnitt, Erwartung und Leistung der Spielerstatistik rechnen nur bei „nur Elo“ mit der Elo, sonst mit der DWZ.');
+$GLOBALS['TL_LANG']['tl_module']['schachligen_wertungsliste'] = array
+(
+	'beide'  => 'DWZ und Elo (zwei Spalten)',
+	'dwz'    => 'nur DWZ',
+	'elo'    => 'nur Elo',
+	'dwzElo' => 'DWZ, ersatzweise Elo (kursiv)',
+);
 $GLOBALS['TL_LANG']['tl_module']['schachligen_unveroeffentlicht'] = 'unveröffentlicht';
 
 $GLOBALS['TL_LANG']['tl_module']['schachligen_ausgabenliste'] = array
@@ -25,6 +33,6 @@ $GLOBALS['TL_LANG']['tl_module']['schachligen_ausgabenliste'] = array
 	'runden'       => 'Spielplan und Ergebnisse je Runde',
 	'einzel'       => 'Einzelergebnisse aller Bretter',
 	'fortschritt'  => 'Fortschrittstabelle der Spieler',
-	'statistik'    => 'Spielerstatistik (DWZ-Leistung)',
+	'statistik'    => 'Spielerstatistik (Leistung nach DWZ bzw. Elo)',
 	'meldelisten'  => 'Meldelisten der Mannschaften',
 );

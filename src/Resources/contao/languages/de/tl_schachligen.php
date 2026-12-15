@@ -9,10 +9,10 @@ declare(strict_types=1);
  * @license   LGPL-3.0-or-later
  */
 
-$GLOBALS['TL_LANG']['tl_schachligen']['title'] = array('Titel', 'Name des Wettbewerbs (z. B. „Berliner Mannschaftsmeisterschaft 2026/27“) bzw. der Liga oder Staffel (z. B. „Klasse 1.2“).');
+$GLOBALS['TL_LANG']['tl_schachligen']['title'] = array('Titel', 'Name des Wettbewerbs, am besten ohne Saison (z. B. „Berliner Mannschaftsmeisterschaft“; die Saison steht im eigenen Feld) bzw. der Liga oder Staffel (z. B. „Klasse 1.2“). Steht die Saison doch im Titel, wird sie nicht noch einmal angehängt.');
 $GLOBALS['TL_LANG']['tl_schachligen']['alias'] = array('Alias', 'Kennung für Adressen und Sprungmarken. Bleibt das Feld leer, wird sie aus dem Titel gebildet.');
 $GLOBALS['TL_LANG']['tl_schachligen']['kurztitel'] = array('Kurztitel', 'Optionaler kurzer Name für die Navigation, z. B. „LL“ für Landesliga.');
-$GLOBALS['TL_LANG']['tl_schachligen']['saison'] = array('Saison', 'Zum Beispiel „2026/27“. Erscheint in der Wettbewerbsauswahl.');
+$GLOBALS['TL_LANG']['tl_schachligen']['saison'] = array('Saison', 'Zum Beispiel „2026/27“. Erscheint hinter dem Titel des Wettbewerbs und in der Wettbewerbsauswahl.');
 $GLOBALS['TL_LANG']['tl_schachligen']['bretter'] = array('Bretter', 'Zahl der Bretter je Mannschaftskampf (höchstens 12). Beim Wettbewerb ist es die Vorgabe für neue Ligen.');
 $GLOBALS['TL_LANG']['tl_schachligen']['doppelrunde'] = array('Hin- und Rückrunde', 'Der Spielplangenerator hängt eine Rückrunde mit getauschtem Heimrecht an.');
 $GLOBALS['TL_LANG']['tl_schachligen']['mpSieg'] = array('Mannschaftspunkte für einen Sieg', 'Üblich sind 2.');

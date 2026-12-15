@@ -1,5 +1,13 @@
 # Schachligen-Bundle – Changelog
 
+## Version 0.2.0 (2026-12-15)
+
+* Add: Modulfeld „Wertungszahlen“: DWZ und Elo, nur DWZ, nur Elo oder DWZ ersatzweise Elo; gilt für Einzelergebnisse, Meldelisten, Fortschrittstabelle und Spielerstatistik (#4)
+* Add: Einzelergebnisse zeigen den FIDE-Titel vor dem Namen (#4)
+* Add: Bei „nur Elo“ rechnet die Spielerstatistik Gegnerschnitt, Erwartung und Leistung mit der Elo (#4)
+* Change: Einzelergebnisse zeigen ohne Einstellung DWZ und Elo statt nur der DWZ (#4)
+* Fix: Die Saison erscheint nicht mehr doppelt, wenn sie schon im Titel des Wettbewerbs steht (#5)
+
 ## Version 0.1.0 (2026-12-13)
 
 * Add: Ligenbaum mit Wettbewerben als Wurzel und frei verschachtelbaren Ligen, Gliederungsknoten und Staffeln

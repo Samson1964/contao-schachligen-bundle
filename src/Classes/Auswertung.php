@@ -370,13 +370,18 @@ class Auswertung
 	 * bei Gegnerschnitt, Erwartung und Leistung — so hält es auch die
 	 * DWZ-Auswertung.
 	 *
+	 * @param string $zahl Feld der Wertungszahl, mit der Gegnerschnitt, Erwartung
+	 *                     und Leistung rechnen: „dwz“ (Vorgabe) oder „elo“. Die
+	 *                     Schlüssel der Rückgabe heißen trotzdem dwzPartien und
+	 *                     dwzPunkte, damit Templates nicht nach der Zahl fragen müssen.
+	 *
 	 * @return array<int, array<int, array<string, mixed>>> Mannschafts-ID => Liste von Zeilen
 	 *                                                      (spieler, ersatz, ergebnisse,
 	 *                                                      punkte, partien, prozent,
 	 *                                                      gegnerschnitt, erwartung,
 	 *                                                      leistung, dwzPartien)
 	 */
-	public function spielerbilanzen(): array
+	public function spielerbilanzen(string $zahl = 'dwz'): array
 	{
 		// Sammeln: Mannschaft => Spieler => Runde => Einzelergebnis
 		$einsaetze = array();
@@ -453,7 +458,7 @@ class Auswertung
 
 			foreach (array_merge($gemeldet, $ersatz) as $id)
 			{
-				$zeilen[] = $this->bilanz($this->spieler[$id], $einsaetze[$mannschaftId][$id] ?? array(), !\in_array($id, $gemeldet, true));
+				$zeilen[] = $this->bilanz($this->spieler[$id], $einsaetze[$mannschaftId][$id] ?? array(), !\in_array($id, $gemeldet, true), $zahl);
 			}
 
 			$bilanzen[$mannschaftId] = $zeilen;
@@ -774,16 +779,17 @@ class Auswertung
 	 * @param array<int, array<string, mixed>>  $einsaetze Runde => Einzelergebnis
 	 * @param bool                              $ersatz    true, wenn der Spieler für eine
 	 *                                                     andere als seine eigene Mannschaft spielte
+	 * @param string                            $zahl      Feld der Wertungszahl: „dwz“ oder „elo“
 	 *
 	 * @return array<string, mixed> Eine Zeile der Bilanz
 	 */
-	private function bilanz(array $spieler, array $einsaetze, bool $ersatz): array
+	private function bilanz(array $spieler, array $einsaetze, bool $ersatz, string $zahl = 'dwz'): array
 	{
 		$punkte = 0.0;
 		$gegnerZahlen = array();
 		$gewertetePunkte = 0.0;
 		$erwartung = 0.0;
-		$eigen = (int) ($spieler['dwz'] ?? 0);
+		$eigen = (int) ($spieler[$zahl] ?? 0);
 
 		ksort($einsaetze);
 
@@ -796,19 +802,19 @@ class Auswertung
 				continue;
 			}
 
-			$gegnerDwz = (int) ($this->spieler[$einsatz['gegner']]['dwz'] ?? 0);
+			$gegnerZahl = (int) ($this->spieler[$einsatz['gegner']][$zahl] ?? 0);
 
-			if ($gegnerDwz <= 0)
+			if ($gegnerZahl <= 0)
 			{
 				continue;
 			}
 
-			$gegnerZahlen[] = $gegnerDwz;
+			$gegnerZahlen[] = $gegnerZahl;
 			$gewertetePunkte += $einsatz['wert'];
 
 			if ($eigen > 0)
 			{
-				$erwartung += self::erwartung($eigen, $gegnerDwz);
+				$erwartung += self::erwartung($eigen, $gegnerZahl);
 			}
 		}
 

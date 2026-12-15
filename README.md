@@ -21,7 +21,7 @@ Danach die Datenbank aktualisieren (Contao Manager oder
 ## Aufbau
 
 ```text
-Wettbewerb (z. B. „Berliner Mannschaftsmeisterschaft 2026/27“)
+Wettbewerb (z. B. „Berliner Mannschaftsmeisterschaft“, Saison „2026/27“)
 ├── Landesliga                       ← Staffel
 ├── Stadtliga                        ← Gliederungsknoten
 │   ├── Stadtliga A                  ← mehrere Staffeln auf einer Ebene
@@ -101,8 +101,9 @@ Brettergebnissen.
   der Tabelle farbig markiert.
 * **Spielerstatistik**: Punkte, Partien und Prozent zählen kampflose Partien
   mit; der Gegnerschnitt, die Erwartung nach der Elo-Formel und die
-  Turnierleistung rechnen nur gespielte Partien gegen Gegner mit DWZ. Bei 0 %
-  oder 100 % wird keine Leistung angegeben.
+  Turnierleistung rechnen nur gespielte Partien gegen Gegner mit DWZ – bei der
+  Moduleinstellung „nur Elo“ gegen Gegner mit Elo. Bei 0 % oder 100 % wird
+  keine Leistung angegeben.
 
 ## Frontend-Modul „Schachligen: Wettbewerb“
 
@@ -112,6 +113,7 @@ Brettergebnissen.
 | Auswahl anzeigen | Auswahlfeld für den Wettbewerb (erscheint erst ab zwei Wettbewerben) |
 | Ausgaben | Welche Ausgaben je Staffel erscheinen, in dieser Reihenfolge |
 | Aufgeklappt | Welche Ausgaben beim Laden geöffnet sind; die übrigen sind zugeklappt |
+| Wertungszahlen | DWZ und Elo (Vorgabe), nur DWZ, nur Elo oder DWZ ersatzweise Elo – gilt für Einzelergebnisse, Meldelisten, Fortschrittstabelle und Spielerstatistik. Eine Elo, die nur mangels DWZ in der Spalte steht, ist kursiv. |
 
 Ausgaben:
 
@@ -119,10 +121,13 @@ Ausgaben:
 * **Tabelle** — mit Feinwertungsspalten und Auf-/Abstiegsmarkierung
 * **Kreuztabelle** — bei Hin- und Rückrunde beide Ergebnisse je Zelle
 * **Spielplan und Ergebnisse** je Runde, mit Termin und Spielfrei
-* **Einzelergebnisse** aller Bretter je Mannschaftskampf
+* **Einzelergebnisse** aller Bretter je Mannschaftskampf, mit FIDE-Titel
 * **Fortschrittstabelle** — die Ergebnisse jedes Spielers Runde für Runde
 * **Spielerstatistik** — Punkte, Prozent, Gegnerschnitt, Erwartung, Leistung
 * **Meldelisten** mit Mannschaftsführer und Spiellokal
+
+Die Saison erscheint hinter dem Titel des Wettbewerbs, sofern der Titel sie
+nicht schon enthält („2025/26“, „2025-26“ und „2025/2026“ gelten als gleich).
 
 Der gewählte Wettbewerb steht im Parameter `?wettbewerb=<alias>` und lässt sich
 direkt verlinken. Überschriften folgen der Tiefe im Baum (unter der

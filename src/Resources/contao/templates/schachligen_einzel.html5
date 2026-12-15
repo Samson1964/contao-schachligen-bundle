@@ -1,4 +1,8 @@
-<?php $t = $this->texte; ?>
+<?php
+use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
+
+$t = $this->texte;
+?>
 <?php foreach ($this->runden as $runde): ?>
   <?php $gespielt = array_filter($runde['paarungen'], static fn ($p) => null !== $p['ergebnis'] && !$p['gestrichen']); ?>
   <?php if (!$gespielt) continue; ?>
@@ -12,10 +16,10 @@
           <tr>
             <th class="sl-zahl"><?= $t['brett'] ?></th>
             <th class="sl-name"><?= $p['heimTitel'] ?></th>
-            <th class="sl-zahl"><?= $t['dwz'] ?></th>
+            <?php foreach ($this->wertung as $spalte): ?><th class="sl-zahl"><?= Schachligen::wertungskopf($spalte, $t) ?></th><?php endforeach; ?>
             <th class="sl-ergebnis"></th>
             <th class="sl-name"><?= $p['gastTitel'] ?></th>
-            <th class="sl-zahl"><?= $t['dwz'] ?></th>
+            <?php foreach ($this->wertung as $spalte): ?><th class="sl-zahl"><?= Schachligen::wertungskopf($spalte, $t) ?></th><?php endforeach; ?>
           </tr>
         </thead>
         <tbody>
@@ -23,11 +27,11 @@
             <?php if ('' === $brett['ergebnis'] && '' === $brett['heimName'] && '' === $brett['gastName']) continue; ?>
             <tr>
               <td class="sl-zahl"><?= $b + 1 ?></td>
-              <td class="sl-name"><?= $brett['heimName'] ?></td>
-              <td class="sl-zahl"><?= $brett['heimDwz'] ?></td>
+              <td class="sl-name"><?php if ($brett['heimFideTitel']): ?><span class="sl-titel"><?= $brett['heimFideTitel'] ?></span> <?php endif; ?><?= $brett['heimName'] ?></td>
+              <?= Schachligen::wertungszellen($brett['heimSpieler'], $this->wertung, $t) ?>
               <td class="sl-ergebnis"><?= $brett['text'] ?></td>
-              <td class="sl-name"><?= $brett['gastName'] ?></td>
-              <td class="sl-zahl"><?= $brett['gastDwz'] ?></td>
+              <td class="sl-name"><?php if ($brett['gastFideTitel']): ?><span class="sl-titel"><?= $brett['gastFideTitel'] ?></span> <?php endif; ?><?= $brett['gastName'] ?></td>
+              <?= Schachligen::wertungszellen($brett['gastSpieler'], $this->wertung, $t) ?>
             </tr>
           <?php endforeach; ?>
         </tbody>

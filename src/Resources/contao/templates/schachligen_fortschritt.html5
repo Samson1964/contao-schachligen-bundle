@@ -14,8 +14,7 @@ $t = $this->texte;
       <tr>
         <th class="sl-zahl">#</th>
         <th class="sl-name"><?= $t['spieler'] ?></th>
-        <th class="sl-zahl"><?= $t['dwz'] ?></th>
-        <th class="sl-zahl"><?= $t['elo'] ?></th>
+        <?php foreach ($this->wertung as $spalte): ?><th class="sl-zahl"><?= Schachligen::wertungskopf($spalte, $t) ?></th><?php endforeach; ?>
         <?php for ($r = 1; $r <= $this->rundenzahl; ++$r): ?>
           <th class="sl-zelle"><?= $r ?></th>
         <?php endfor; ?>
@@ -29,8 +28,7 @@ $t = $this->texte;
         <tr<?php if ($z['ersatz']): ?> class="sl-ersatz"<?php endif; ?>>
           <td class="sl-zahl"><?= $s['rang'] ?></td>
           <td class="sl-name"><?php if ($s['titel']): ?><span class="sl-titel"><?= $s['titel'] ?></span> <?php endif; ?><?= Schachligen::name($s) ?></td>
-          <td class="sl-zahl"><?= (int) $s['dwz'] > 0 ? $s['dwz'] : '' ?></td>
-          <td class="sl-zahl"><?= (int) $s['elo'] > 0 ? $s['elo'] : '' ?></td>
+          <?= Schachligen::wertungszellen($s, $this->wertung, $t) ?>
           <?php for ($r = 1; $r <= $this->rundenzahl; ++$r): ?>
             <?php $e = $z['ergebnisse'][$r] ?? null; ?>
             <td class="sl-zelle<?php if ($e && $e['kampflos']): ?> sl-kampflos<?php endif; ?>"<?php if ($e): ?> title="<?= $t['brett'] ?> <?= $e['brett'] ?>"<?php endif; ?>><?= $e ? str_replace('-', '−', $e['zeichen']) : '' ?></td>

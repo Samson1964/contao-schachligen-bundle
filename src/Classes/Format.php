@@ -86,4 +86,80 @@ class Format
 
 		return self::punkte((float) $ergebnis[0]).' : '.self::punkte((float) $ergebnis[1]);
 	}
+
+	/**
+	 * Setzt Titel und Saison eines Wettbewerbs zu einer Anzeige zusammen.
+	 *
+	 * Die Saison wird nur angehängt, wenn sie nicht schon im Titel steht. Viele
+	 * Wettbewerbe heißen ohnehin „Schachbundesliga 2025/26“; ohne diese Prüfung
+	 * erschiene die Saison doppelt. Als gleichwertig gelten die üblichen
+	 * Schreibweisen einer Doppelsaison: „2025/26“, „2025-26“, „2025–26“,
+	 * „2025/2026“ und dieselben mit Leerzeichen um das Trennzeichen. Eine Saison
+	 * aus einem einzelnen Jahr („2026“) gilt als enthalten, wenn das Jahr als
+	 * eigene Zahl im Titel steht. Alles andere wird als Text ohne Rücksicht auf
+	 * Groß- und Kleinschreibung gesucht.
+	 *
+	 * @param string $titel  Titel des Wettbewerbs, darf leer sein
+	 * @param string $saison Inhalt des Feldes „Saison“, darf leer sein
+	 *
+	 * @return string Zum Beispiel „Berliner Mannschaftsmeisterschaft 2026/27“;
+	 *                ohne Saison nur der Titel, ohne Titel nur die Saison
+	 */
+	public static function wettbewerbstitel(string $titel, string $saison): string
+	{
+		return trim(trim($titel).' '.self::saisonZusatz($titel, $saison));
+	}
+
+	/**
+	 * Liefert die Saison, sofern sie hinter dem Titel noch fehlt.
+	 *
+	 * Für Templates, die Titel und Saison getrennt auszeichnen (etwa die
+	 * Saison in einem eigenen span). Die Regeln sind dieselben wie bei
+	 * wettbewerbstitel().
+	 *
+	 * @param string $titel  Titel des Wettbewerbs, darf leer sein
+	 * @param string $saison Inhalt des Feldes „Saison“, darf leer sein
+	 *
+	 * @return string Die bereinigte Saison, oder ein Leerstring, wenn sie fehlt
+	 *                oder schon im Titel steht
+	 */
+	public static function saisonZusatz(string $titel, string $saison): string
+	{
+		$saison = trim($saison);
+
+		if ('' === $saison || self::saisonImTitel(trim($titel), $saison))
+		{
+			return '';
+		}
+
+		return $saison;
+	}
+
+	/**
+	 * Prüft, ob eine Saison in irgendeiner üblichen Schreibweise im Titel steht.
+	 *
+	 * @param string $titel  Titel des Wettbewerbs
+	 * @param string $saison Nicht leere Saison, z. B. „2025/26“ oder „2026“
+	 *
+	 * @return bool true, wenn der Titel die Saison schon enthält
+	 */
+	private static function saisonImTitel(string $titel, string $saison): bool
+	{
+		// Doppelsaison: Startjahr vierstellig, Endjahr zwei- oder vierstellig
+		if (preg_match('/^(\d{4})\s*[\/\-–]\s*(\d{2}|\d{4})$/u', $saison, $teile))
+		{
+			$ende = substr($teile[2], -2);
+			$jahrhundert = substr((string) ((int) $teile[1] + 1), 0, 2);
+			$muster = '/(?<!\d)'.$teile[1].'\s*[\/\-–]\s*(?:'.$ende.'|'.$jahrhundert.$ende.')(?!\d)/u';
+
+			return 1 === preg_match($muster, $titel);
+		}
+
+		if (preg_match('/^\d{4}$/', $saison))
+		{
+			return 1 === preg_match('/(?<!\d)'.$saison.'(?!\d)/', $titel);
+		}
+
+		return false !== mb_stripos($titel, $saison, 0, 'UTF-8');
+	}
 }

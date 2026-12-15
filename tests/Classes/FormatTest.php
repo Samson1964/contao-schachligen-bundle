@@ -50,4 +50,42 @@ class FormatTest extends TestCase
 		$this->assertSame('4½ : 3½', Format::ergebnis(array(4.5, 3.5)));
 		$this->assertSame('', Format::ergebnis(null));
 	}
+
+	/**
+	 * Die Saison wird angehängt, solange sie nicht schon im Titel steht.
+	 */
+	public function testWettbewerbstitelHaengtSaisonAn(): void
+	{
+		$this->assertSame('Berliner Mannschaftsmeisterschaft 2026/27', Format::wettbewerbstitel('Berliner Mannschaftsmeisterschaft', '2026/27'));
+		$this->assertSame('Pokal', Format::wettbewerbstitel('Pokal', ''));
+		$this->assertSame('2026/27', Format::wettbewerbstitel('', '2026/27'));
+		// Andere Saison im Titel: trotzdem anhängen
+		$this->assertSame('Liga 2024/25 2025/26', Format::wettbewerbstitel('Liga 2024/25', '2025/26'));
+		// Teil einer längeren Zahl zählt nicht
+		$this->assertSame('Liga 120262 2026', Format::wettbewerbstitel('Liga 120262', '2026'));
+	}
+
+	/**
+	 * Übliche Schreibweisen derselben Saison gelten als gleich (Ticket #5).
+	 */
+	public function testWettbewerbstitelErkenntSaisonImTitel(): void
+	{
+		$this->assertSame('Schachbundesliga 2025/26', Format::wettbewerbstitel('Schachbundesliga 2025/26', '2025/26'));
+		$this->assertSame('Schachbundesliga 2025-26', Format::wettbewerbstitel('Schachbundesliga 2025-26', '2025/26'));
+		$this->assertSame('Schachbundesliga 2025/2026', Format::wettbewerbstitel('Schachbundesliga 2025/2026', '2025/26'));
+		$this->assertSame('Schachbundesliga 2025 – 26', Format::wettbewerbstitel('Schachbundesliga 2025 – 26', '2025/2026'));
+		$this->assertSame('Liga 1999/00', Format::wettbewerbstitel('Liga 1999/00', '1999/2000'));
+		$this->assertSame('Pokal 2026', Format::wettbewerbstitel('Pokal 2026', '2026'));
+		$this->assertSame('Frühjahr 2026', Format::wettbewerbstitel('Frühjahr 2026', 'frühjahr 2026'));
+	}
+
+	/**
+	 * Für getrennte Auszeichnung liefert saisonZusatz() nur den fehlenden Teil.
+	 */
+	public function testSaisonZusatz(): void
+	{
+		$this->assertSame('2026/27', Format::saisonZusatz('Berliner Mannschaftsmeisterschaft', ' 2026/27 '));
+		$this->assertSame('', Format::saisonZusatz('Schachbundesliga 2025/26', '2025/26'));
+		$this->assertSame('', Format::saisonZusatz('Pokal', ''));
+	}
 }
