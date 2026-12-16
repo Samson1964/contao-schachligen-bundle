@@ -1,0 +1,28 @@
+<?php
+/*
+ * Liganavigation: alle Ligen des Wettbewerbs in Baumreihenfolge.
+ *
+ * $this->eintraege: Liste von array(umbruch, titel, langtitel, tiefe, url, aktiv).
+ * Staffeln haben eine url, Gliederungsknoten nicht — sie erscheinen nur als
+ * Beschriftung ihrer Gruppe.
+ */
+$t = $this->texte;
+?>
+<?php if ($this->eintraege): ?>
+<nav class="sl-ligennavigation" aria-label="<?= $t['ligen'] ?? '' ?>">
+  <ul>
+    <?php foreach ($this->eintraege as $e): ?>
+      <?php if ($e['umbruch']): ?><li class="sl-umbruch" aria-hidden="true"></li><?php endif; ?>
+      <li class="sl-tiefe-<?= $e['tiefe'] ?><?php if ($e['aktiv']): ?> sl-aktiv<?php endif; ?><?php if (!$e['url']): ?> sl-gruppe<?php endif; ?>">
+        <?php if (!$e['url']): ?>
+          <span title="<?= $e['langtitel'] ?>"><?= $e['titel'] ?></span>
+        <?php elseif ($e['aktiv']): ?>
+          <strong aria-current="page" title="<?= $e['langtitel'] ?>"><?= $e['titel'] ?></strong>
+        <?php else: ?>
+          <a href="<?= $e['url'] ?>" title="<?= $e['langtitel'] ?>"><?= $e['titel'] ?></a>
+        <?php endif; ?>
+      </li>
+    <?php endforeach; ?>
+  </ul>
+</nav>
+<?php endif; ?>

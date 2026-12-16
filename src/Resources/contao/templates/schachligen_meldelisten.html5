@@ -7,7 +7,7 @@ $t = $this->texte;
   <div class="sl-meldeliste">
     <div class="sl-scroll">
     <table class="sl-meldeliste-tabelle">
-      <caption><?= $mannschaft['title'] ?><?php if ($mannschaft['zurueckgezogen']): ?> <span class="sl-zusatz">(<?= $t['zurueckgezogen'] ?>)</span><?php endif; ?></caption>
+      <caption><?= Schachligen::verweis((string) $mannschaft['title'], $this->mannschaftUrl[$id] ?? null) ?><?php if ($mannschaft['zurueckgezogen']): ?> <span class="sl-zusatz">(<?= $t['zurueckgezogen'] ?>)</span><?php endif; ?></caption>
       <?php if ($this->listen[$id]): ?>
         <thead>
           <tr>

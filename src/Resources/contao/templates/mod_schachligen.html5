@@ -8,7 +8,7 @@
 <?php else: ?>
 
   <?php if ($this->auswahl): ?>
-    <form class="sl-auswahl" method="get" action="">
+    <form class="sl-auswahl" method="get" action="<?= $this->formAction ?>">
       <label for="sl-wettbewerb-<?= $this->id ?>"><?= $t['wettbewerb'] ?? '' ?></label>
       <select id="sl-wettbewerb-<?= $this->id ?>" name="wettbewerb" onchange="this.form.submit()">
         <?php foreach ($this->wettbewerbe as $w): ?>
@@ -26,32 +26,75 @@
     <?php endif; ?>
   </div>
 
-  <?php if ($this->navigation && $this->ligen): ?>
-    <nav class="sl-navigation" aria-label="<?= $t['uebersicht'] ?? '' ?>">
-      <ul>
-        <?php foreach ($this->ligen as $liga): ?>
-          <li class="sl-tiefe-<?= $liga['tiefe'] ?>"><?php if ($liga['staffel']): ?><a href="{{env::request}}#<?= $liga['anker'] ?>"><?= $liga['kurztitel'] ?></a><?php else: ?><span><?= $liga['kurztitel'] ?></span><?php endif; ?></li>
+  <?php if ('einzeln' === $this->modus): ?>
+
+    <?= $this->ligennavigation ?>
+
+    <?php if (!$this->staffel): ?>
+      <p class="sl-leer"><?= $t['keineStaffel'] ?? '' ?></p>
+    <?php else: ?>
+      <?= $this->ansichtsnavigation ?>
+
+      <section class="sl-liga sl-ansicht-<?= $this->ansicht ?>">
+        <h2><?= $this->staffel['titel'] ?></h2>
+
+        <?php if ($this->staffel['hinweis']): ?>
+          <div class="sl-hinweis"><?= $this->staffel['hinweis'] ?></div>
+        <?php endif; ?>
+
+        <h3 class="sl-ansicht-titel"><?= $this->ueberschrift ?></h3>
+
+        <?php if ($this->blaettern): ?>
+          <nav class="sl-blaettern" aria-label="<?= $t['ansichten']['runde'] ?? '' ?>">
+            <?php foreach ($this->blaettern as $b): ?>
+              <a class="sl-<?= $b['richtung'] ?>" href="<?= $b['url'] ?>"><?= $b['text'] ?></a>
+            <?php endforeach; ?>
+          </nav>
+        <?php endif; ?>
+
+        <?php if (!$this->teile): ?>
+          <p class="sl-leer"><?= $t['nichtsDa'] ?? '' ?></p>
+        <?php endif; ?>
+
+        <?php foreach ($this->teile as $teil): ?>
+          <div class="sl-teil sl-<?= $teil['schluessel'] ?>">
+            <?php if (count($this->teile) > 1): ?><h4><?= $teil['titel'] ?></h4><?php endif; ?>
+            <?= $teil['html'] ?>
+          </div>
         <?php endforeach; ?>
-      </ul>
-    </nav>
+      </section>
+    <?php endif; ?>
+
+  <?php else: ?>
+
+    <?php if ($this->navigation && $this->ligen): ?>
+      <nav class="sl-navigation" aria-label="<?= $t['uebersicht'] ?? '' ?>">
+        <ul>
+          <?php foreach ($this->ligen as $liga): ?>
+            <li class="sl-tiefe-<?= $liga['tiefe'] ?>"><?php if ($liga['staffel']): ?><a href="{{env::request}}#<?= $liga['anker'] ?>"><?= $liga['kurztitel'] ?></a><?php else: ?><span><?= $liga['kurztitel'] ?></span><?php endif; ?></li>
+          <?php endforeach; ?>
+        </ul>
+      </nav>
+    <?php endif; ?>
+
+    <?php foreach ($this->ligen as $liga): ?>
+      <section class="sl-liga sl-tiefe-<?= $liga['tiefe'] ?>" id="<?= $liga['anker'] ?>">
+        <<?= $liga['hl'] ?>><?= $liga['titel'] ?></<?= $liga['hl'] ?>>
+
+        <?php if ($liga['hinweis']): ?>
+          <div class="sl-hinweis"><?= $liga['hinweis'] ?></div>
+        <?php endif; ?>
+
+        <?php foreach ($liga['ausgaben'] as $ausgabe): ?>
+          <details class="sl-ausgabe sl-<?= $ausgabe['schluessel'] ?>"<?php if ($ausgabe['offen']): ?> open<?php endif; ?>>
+            <summary><?= $ausgabe['titel'] ?></summary>
+            <?= $ausgabe['html'] ?>
+          </details>
+        <?php endforeach; ?>
+      </section>
+    <?php endforeach; ?>
+
   <?php endif; ?>
-
-  <?php foreach ($this->ligen as $liga): ?>
-    <section class="sl-liga sl-tiefe-<?= $liga['tiefe'] ?>" id="<?= $liga['anker'] ?>">
-      <<?= $liga['hl'] ?>><?= $liga['titel'] ?></<?= $liga['hl'] ?>>
-
-      <?php if ($liga['hinweis']): ?>
-        <div class="sl-hinweis"><?= $liga['hinweis'] ?></div>
-      <?php endif; ?>
-
-      <?php foreach ($liga['ausgaben'] as $ausgabe): ?>
-        <details class="sl-ausgabe sl-<?= $ausgabe['schluessel'] ?>"<?php if ($ausgabe['offen']): ?> open<?php endif; ?>>
-          <summary><?= $ausgabe['titel'] ?></summary>
-          <?= $ausgabe['html'] ?>
-        </details>
-      <?php endforeach; ?>
-    </section>
-  <?php endforeach; ?>
 
 <?php endif; ?>
 

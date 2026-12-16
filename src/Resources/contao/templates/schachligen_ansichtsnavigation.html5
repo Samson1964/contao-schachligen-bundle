@@ -1,0 +1,32 @@
+<?php
+/*
+ * Navigation der Ansichten einer Staffel.
+ *
+ * $this->eintraege: Liste von array(ansicht, titel, url, aktiv, runden).
+ * Der Eintrag „runde“ hat keine url, sondern in runden je Runde
+ * array(nummer, url, aktiv).
+ */
+$t = $this->texte;
+?>
+<?php if ($this->eintraege): ?>
+<nav class="sl-ansichtsnavigation" aria-label="<?= $t['ansichtenNavigation'] ?? '' ?>">
+  <ul>
+    <?php foreach ($this->eintraege as $e): ?>
+      <li class="sl-<?= $e['ansicht'] ?><?php if ($e['aktiv']): ?> sl-aktiv<?php endif; ?>">
+        <?php if ($e['runden']): ?>
+          <span class="sl-runden-titel"><?= $e['titel'] ?></span>
+          <ul class="sl-runden">
+            <?php foreach ($e['runden'] as $r): ?>
+              <li<?php if ($r['aktiv']): ?> class="sl-aktiv"<?php endif; ?>><?php if ($r['aktiv']): ?><strong aria-current="page"><?= $r['nummer'] ?></strong><?php else: ?><a href="<?= $r['url'] ?>"><?= $r['nummer'] ?></a><?php endif; ?></li>
+            <?php endforeach; ?>
+          </ul>
+        <?php elseif ($e['aktiv'] && !$this->unterseite): ?>
+          <strong aria-current="page"><?= $e['titel'] ?></strong>
+        <?php else: ?>
+          <a href="<?= $e['url'] ?>"><?= $e['titel'] ?></a>
+        <?php endif; ?>
+      </li>
+    <?php endforeach; ?>
+  </ul>
+</nav>
+<?php endif; ?>

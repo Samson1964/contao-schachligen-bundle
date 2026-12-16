@@ -1,5 +1,23 @@
 # Schachligen-Bundle – Changelog
 
+## Version 0.3.0 (2026-12-16)
+
+* Add: Eine Staffel je Seite mit Liganavigation (Kurztitel in Baumreihenfolge, Gliederungsknoten als Beschriftung, eigenes Template `schachligen_ligennavigation`) (#2)
+* Add: Eigene Adressen je Staffel und Ansicht nach dem Muster `/<seite>/<liga>/<anzeige>/<wert>.html`, mit Navigation der Ansichten (Template `schachligen_ansichtsnavigation`) (#3)
+* Add: Rundenseite mit Paarungen und Brettern und Blättern zur vorigen und nächsten Runde (#3)
+* Add: Terminansicht mit Spiellokal der Heimmannschaft (#3)
+* Add: Mannschaftsseite mit Meldeliste, Einzelbilanzen und allen Kämpfen der Mannschaft (#3)
+* Add: Querverweise von Mannschaftsnamen zur Mannschaftsseite und von Rundentiteln und Kreuztabellenzellen zur Runde (#3)
+* Add: Seitentitel „Staffel · Ansicht · Wettbewerb“ und Brotkrumen mit Staffel und Ansicht (#3)
+* Add: Unbekannte Ligen, Ansichten, Runden und Mannschaften ergeben 404 (#3)
+* Add: Mannschaften haben ein Alias-Feld, eindeutig je Staffel (#3)
+* Add: Modulschalter „Alle Ligen auf einer Seite“ für das bisherige Verhalten (#2)
+* Change: Das Modul zeigt ohne den neuen Schalter nur noch eine Staffel je Aufruf; wer alles auf einer Seite behalten will, setzt den Schalter (#2)
+* Change: Neue Liga-Aliase enthalten die Saison des Wettbewerbs und sind damit über alle Saisons eindeutig; bestehende Aliase bleiben unverändert; wer sie neu bilden lassen will, leert das Feld und speichert (#3)
+* Change: Die Ausgabe „Übersicht“ heißt jetzt „Liganavigation“
+
+Nach dem Update die Datenbank aktualisieren (`contao:migrate` oder Installtool): neue Spalten `tl_module.schachligen_alleLigen` und `tl_schachligen_mannschaft.alias`.
+
 ## Version 0.2.0 (2026-12-15)
 
 * Add: Modulfeld „Wertungszahlen“: DWZ und Elo, nur DWZ, nur Elo oder DWZ ersatzweise Elo; gilt für Einzelergebnisse, Meldelisten, Fortschrittstabelle und Spielerstatistik (#4)

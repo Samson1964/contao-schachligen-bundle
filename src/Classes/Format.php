@@ -88,6 +88,28 @@ class Format
 	}
 
 	/**
+	 * Wandelt einen Text in einen URL-tauglichen Alias.
+	 *
+	 * Umlaute werden ausgeschrieben, alles außer Buchstaben und Ziffern wird
+	 * zum Bindestrich. Aus „Klasse 1.1 (Süd)“ wird „klasse-1-1-sued“, aus
+	 * „Bundesliga 2025/26“ wird „bundesliga-2025-26“. Eine eigene kleine
+	 * Umschrift statt des Slug-Dienstes, weil dessen Einstellungen in 4.13 und
+	 * 5.7 auseinanderlaufen und die Regel auch ohne Contao (Tests) gelten soll.
+	 *
+	 * @param string $text Beliebiger Text in UTF-8
+	 *
+	 * @return string Alias aus a-z, 0-9 und Bindestrichen, ggf. leer
+	 */
+	public static function slug(string $text): string
+	{
+		$text = mb_strtolower($text, 'UTF-8');
+		$text = strtr($text, array('ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss', 'é' => 'e', 'è' => 'e', 'á' => 'a', 'à' => 'a'));
+		$text = (string) preg_replace('/[^a-z0-9]+/', '-', $text);
+
+		return trim($text, '-');
+	}
+
+	/**
 	 * Setzt Titel und Saison eines Wettbewerbs zu einer Anzeige zusammen.
 	 *
 	 * Die Saison wird nur angehängt, wenn sie nicht schon im Titel steht. Viele

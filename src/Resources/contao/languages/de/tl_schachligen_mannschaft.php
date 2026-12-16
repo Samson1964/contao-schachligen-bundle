@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 
 $GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['title'] = array('Mannschaft', 'Name wie in der Tabelle, z. B. „SF Berlin 1903 4“.');
+$GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['alias'] = array('Alias', 'Kennung der Mannschaft in den Adressen des Frontend-Moduls, z. B. „/spielwiese/bundesliga-2025-26/mannschaft/sc-viernheim-1.html“. Bleibt das Feld leer, wird sie aus dem Namen gebildet.');
 $GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['losnummer'] = array('Losnummer', 'Startplatz für den Spielplangenerator (Berger-Tabelle) und Reihenfolge in der Liste.');
 $GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['verein'] = array('Verein', 'Vereinsname ohne Mannschaftsnummer, überall gleich geschrieben. Darüber werden Ersatzspieler aus tieferen Mannschaften desselben Vereins zugeordnet.');
 $GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['nummer'] = array('Mannschaftsnummer', '1 für die erste Mannschaft des Vereins, 2 für die zweite usw. Spieler aus Mannschaften mit höherer Nummer dürfen hier aushelfen.');

@@ -17,6 +17,8 @@ use Contao\DataContainer;
 use Contao\Image;
 use Contao\Input;
 use Contao\StringUtil;
+use Schachbulle\ContaoSchachligenBundle\Classes\Datenlader;
+use Schachbulle\ContaoSchachligenBundle\Classes\Format;
 
 /**
  * Rückrufe für den Ligenbaum tl_schachligen.
@@ -187,8 +189,11 @@ class Baum
 	/**
 	 * Erzeugt einen Alias aus dem Titel, wenn keiner eingetragen ist.
 	 *
-	 * Eigene kleine Umschrift statt Slug-Dienst, weil dessen Einstellungen in
-	 * 4.13 und 5.7 auseinanderlaufen. Doppelte Aliase werden mit der
+	 * Eigene kleine Umschrift statt Slug-Dienst (siehe Format::slug()). Bei
+	 * Ligen und Staffeln wird die Saison des Wettbewerbs angehängt, weil der
+	 * Alias in den Adressen des Frontend-Moduls steht („/spielwiese/bundesliga-2025-26.html“)
+	 * und es eine „Bundesliga“ in jeder Saison gibt. Steht die Saison schon im
+	 * Titel, kommt sie nicht doppelt hinein. Doppelte Aliase werden mit der
 	 * Datensatz-ID eindeutig gemacht, damit das Speichern nie scheitert.
 	 *
 	 * @param mixed         $value Der eingegebene Alias
@@ -210,7 +215,17 @@ class Baum
 				$titel = (string) $db->prepare('SELECT title FROM tl_schachligen WHERE id=?')->execute((int) $dc->id)->title;
 			}
 
-			$value = self::slug(StringUtil::decodeEntities((string) $titel));
+			$titel = StringUtil::decodeEntities((string) $titel);
+			$wettbewerb = Datenlader::wettbewerbVon((int) $dc->id);
+
+			// Nur unterhalb eines Wettbewerbs; der Wettbewerb selbst trägt die Saison im eigenen Feld
+			if ($wettbewerb > 0 && $wettbewerb !== (int) $dc->id)
+			{
+				$saison = (string) $db->prepare('SELECT saison FROM tl_schachligen WHERE id=?')->execute($wettbewerb)->saison;
+				$titel = Format::wettbewerbstitel($titel, $saison);
+			}
+
+			$value = self::slug($titel);
 		}
 
 		if ('' === $value)
@@ -231,6 +246,9 @@ class Baum
 	/**
 	 * Wandelt einen Titel in einen URL-tauglichen Alias.
 	 *
+	 * Kurzweg zu Format::slug(), wo die Regel steht; die Methode bleibt hier,
+	 * weil sie von außen schon genutzt werden kann.
+	 *
 	 * Umlaute werden ausgeschrieben, alles außer Buchstaben und Ziffern wird
 	 * zum Bindestrich. Aus "Klasse 1.1 (Süd)" wird "klasse-1-1-sued".
 	 *
@@ -240,10 +258,6 @@ class Baum
 	 */
 	public static function slug(string $text): string
 	{
-		$text = mb_strtolower($text, 'UTF-8');
-		$text = strtr($text, array('ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss', 'é' => 'e', 'è' => 'e', 'á' => 'a', 'à' => 'a'));
-		$text = (string) preg_replace('/[^a-z0-9]+/', '-', $text);
-
-		return trim($text, '-');
+		return Format::slug($text);
 	}
 }

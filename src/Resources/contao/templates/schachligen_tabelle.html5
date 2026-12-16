@@ -37,7 +37,7 @@ $aktive = count(array_filter($this->zeilen, static fn ($z) => null !== $z['rang'
       ?>
       <tr<?php if ($klasse): ?> class="<?= implode(' ', $klasse) ?>"<?php endif; ?><?php if ($titel): ?> title="<?= $titel ?>"<?php endif; ?>>
         <td class="sl-rang"><?= null === $z['rang'] ? '–' : $z['rang'].'.' ?></td>
-        <td class="sl-name"><?= $z['title'] ?><?php if ($z['zurueckgezogen']): ?> <span class="sl-zusatz">(<?= $t['zurueckgezogen'] ?>)</span><?php endif; ?></td>
+        <td class="sl-name"><?= Schachligen::verweis((string) $z['title'], $this->mannschaftUrl[$z['id']] ?? null) ?><?php if ($z['zurueckgezogen']): ?> <span class="sl-zusatz">(<?= $t['zurueckgezogen'] ?>)</span><?php endif; ?></td>
         <td class="sl-zahl"><?= $z['spiele'] ?></td>
         <td class="sl-zahl"><?= $z['siege'] ?></td>
         <td class="sl-zahl"><?= $z['remis'] ?></td>

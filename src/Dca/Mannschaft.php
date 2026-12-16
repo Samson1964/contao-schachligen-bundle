@@ -13,6 +13,9 @@ namespace Schachbulle\ContaoSchachligenBundle\Dca;
 
 use Contao\Database;
 use Contao\DataContainer;
+use Contao\Input;
+use Contao\StringUtil;
+use Schachbulle\ContaoSchachligenBundle\Classes\Format;
 
 /**
  * Rückrufe für die Mannschaften (tl_schachligen_mannschaft).
@@ -80,5 +83,53 @@ class Mannschaft
 			$verein,
 			sprintf($GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['anzahlSpieler'] ?? '%d Spieler', $spieler)
 		);
+	}
+
+	/**
+	 * Erzeugt den Alias einer Mannschaft aus ihrem Namen, wenn keiner eingetragen ist.
+	 *
+	 * Der Alias steht in den Adressen des Frontend-Moduls hinter dem Alias der
+	 * Staffel („…/mannschaft/sc-viernheim-1.html“). Er muss deshalb nur
+	 * innerhalb der Staffel eindeutig sein; ein doppelter bekommt die
+	 * Datensatz-ID angehängt, damit das Speichern nie scheitert.
+	 *
+	 * @param mixed         $value Der eingegebene Alias, leer für „aus dem Namen bilden“
+	 * @param DataContainer $dc    Der Data Container mit der Datensatz-ID
+	 *
+	 * @return string Der zu speichernde Alias
+	 */
+	public function aliasErzeugen($value, DataContainer $dc): string
+	{
+		$value = trim((string) $value);
+		$db = Database::getInstance();
+		$zeile = $db->prepare('SELECT pid, title FROM tl_schachligen_mannschaft WHERE id=?')->execute((int) $dc->id);
+
+		if ('' === $value)
+		{
+			// Beim Speichern steht der neue Name erst im POST, noch nicht in der Datenbank
+			$titel = Input::post('title');
+
+			if (null === $titel || '' === $titel)
+			{
+				$titel = (string) $zeile->title;
+			}
+
+			$value = Format::slug(StringUtil::decodeEntities((string) $titel));
+		}
+
+		if ('' === $value)
+		{
+			$value = 'mannschaft-'.$dc->id;
+		}
+
+		$doppelt = $db->prepare('SELECT id FROM tl_schachligen_mannschaft WHERE pid=? AND alias=? AND id!=?')
+			->execute((int) $zeile->pid, $value, (int) $dc->id);
+
+		if ($doppelt->numRows)
+		{
+			$value .= '-'.$dc->id;
+		}
+
+		return $value;
 	}
 }

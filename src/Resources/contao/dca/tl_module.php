@@ -21,7 +21,7 @@ use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
  */
 $GLOBALS['TL_DCA']['tl_module']['palettes']['schachligen_wettbewerb'] =
 	'{title_legend},name,headline,type;'
-	.'{schachligen_legend},schachligen_wettbewerbe,schachligen_auswahl,schachligen_ausgaben,schachligen_offen,schachligen_wertung;'
+	.'{schachligen_legend},schachligen_wettbewerbe,schachligen_auswahl,schachligen_alleLigen,schachligen_ausgaben,schachligen_offen,schachligen_wertung;'
 	.'{template_legend:hide},customTpl;'
 	.'{protected_legend:hide},protected;'
 	.'{expert_legend:hide},'.(isset($GLOBALS['TL_DCA']['tl_module']['fields']['guests']) ? 'guests,' : '').'cssID';
@@ -36,6 +36,14 @@ $GLOBALS['TL_DCA']['tl_module']['fields']['schachligen_wettbewerbe'] = array
 );
 
 $GLOBALS['TL_DCA']['tl_module']['fields']['schachligen_auswahl'] = array
+(
+	'exclude'                 => true,
+	'inputType'               => 'checkbox',
+	'eval'                    => array('tl_class'=>'clr'),
+	'sql'                     => "char(1) NOT NULL default ''"
+);
+
+$GLOBALS['TL_DCA']['tl_module']['fields']['schachligen_alleLigen'] = array
 (
 	'exclude'                 => true,
 	'inputType'               => 'checkbox',

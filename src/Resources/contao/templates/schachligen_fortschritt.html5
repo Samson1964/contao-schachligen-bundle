@@ -9,7 +9,7 @@ $t = $this->texte;
   <?php if (!$zeilen) continue; ?>
   <div class="sl-scroll">
   <table class="sl-fortschritt-tabelle">
-    <caption><?= $mannschaft['title'] ?></caption>
+    <caption><?= Schachligen::verweis((string) $mannschaft['title'], $this->mannschaftUrl[$id] ?? null) ?></caption>
     <thead>
       <tr>
         <th class="sl-zahl">#</th>

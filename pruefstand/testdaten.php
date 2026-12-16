@@ -341,9 +341,15 @@ $modul = ablegen($db, 'tl_module', 'name', '[Test] Schachligen Wettbewerb', arra
 	'schachligen_offen' => serialize(array('tabelle', 'kreuztabelle')),
 ));
 
-if (false === $db->fetchOne("SELECT id FROM tl_content WHERE pid = ? AND ptable = 'tl_article' AND type = 'module' AND module = ?", array($artikel, $modul)))
+// Brotkrumen davor, um den Hook zu prüfen (Staffel und Ansicht werden angehängt)
+$brotkrumen = ablegen($db, 'tl_module', 'name', '[Test] Schachligen Brotkrumen', array('tstamp' => $jetzt, 'pid' => $theme, 'type' => 'breadcrumb'));
+
+foreach (array(64 => $brotkrumen, 128 => $modul) as $sortierung => $id)
 {
-	$db->insert('tl_content', array('pid' => $artikel, 'ptable' => 'tl_article', 'sorting' => 128, 'tstamp' => $jetzt, 'type' => 'module', 'module' => $modul));
+	if (false === $db->fetchOne("SELECT id FROM tl_content WHERE pid = ? AND ptable = 'tl_article' AND type = 'module' AND module = ?", array($artikel, $id)))
+	{
+		$db->insert('tl_content', array('pid' => $artikel, 'ptable' => 'tl_article', 'sorting' => $sortierung, 'tstamp' => $jetzt, 'type' => 'module', 'module' => $id));
+	}
 }
 
 file_put_contents(

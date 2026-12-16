@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 
 $GLOBALS['TL_LANG']['tl_schachligen']['title'] = array('Titel', 'Name des Wettbewerbs, am besten ohne Saison (z. B. „Berliner Mannschaftsmeisterschaft“; die Saison steht im eigenen Feld) bzw. der Liga oder Staffel (z. B. „Klasse 1.2“). Steht die Saison doch im Titel, wird sie nicht noch einmal angehängt.');
-$GLOBALS['TL_LANG']['tl_schachligen']['alias'] = array('Alias', 'Kennung für Adressen und Sprungmarken. Bleibt das Feld leer, wird sie aus dem Titel gebildet.');
+$GLOBALS['TL_LANG']['tl_schachligen']['alias'] = array('Alias', 'Kennung für Adressen (z. B. „/spielwiese/bundesliga-2025-26.html“) und Sprungmarken. Bleibt das Feld leer, wird sie aus dem Titel gebildet, bei Ligen und Staffeln samt der Saison des Wettbewerbs.');
 $GLOBALS['TL_LANG']['tl_schachligen']['kurztitel'] = array('Kurztitel', 'Optionaler kurzer Name für die Navigation, z. B. „LL“ für Landesliga.');
 $GLOBALS['TL_LANG']['tl_schachligen']['saison'] = array('Saison', 'Zum Beispiel „2026/27“. Erscheint hinter dem Titel des Wettbewerbs und in der Wettbewerbsauswahl.');
 $GLOBALS['TL_LANG']['tl_schachligen']['bretter'] = array('Bretter', 'Zahl der Bretter je Mannschaftskampf (höchstens 12). Beim Wettbewerb ist es die Vorgabe für neue Ligen.');

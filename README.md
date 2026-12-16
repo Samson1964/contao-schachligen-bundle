@@ -111,13 +111,15 @@ Brettergebnissen.
 | --- | --- |
 | Wettbewerbe | Zur Auswahl stehende Wettbewerbe; leer = alle veröffentlichten |
 | Auswahl anzeigen | Auswahlfeld für den Wettbewerb (erscheint erst ab zwei Wettbewerben) |
+| Alle Ligen auf einer Seite | Das Verhalten bis 0.2: alle Staffeln untereinander, Ausgaben zum Aufklappen |
 | Ausgaben | Welche Ausgaben je Staffel erscheinen, in dieser Reihenfolge |
-| Aufgeklappt | Welche Ausgaben beim Laden geöffnet sind; die übrigen sind zugeklappt |
+| Aufgeklappt | Nur bei „Alle Ligen auf einer Seite“: welche Ausgaben beim Laden geöffnet sind |
 | Wertungszahlen | DWZ und Elo (Vorgabe), nur DWZ, nur Elo oder DWZ ersatzweise Elo – gilt für Einzelergebnisse, Meldelisten, Fortschrittstabelle und Spielerstatistik. Eine Elo, die nur mangels DWZ in der Spalte steht, ist kursiv. |
 
 Ausgaben:
 
-* **Übersicht** — Sprungmarken zu allen Ligen und Staffeln
+* **Liganavigation** — Kurztitel aller Ligen in Baumreihenfolge (bei „Alle
+  Ligen auf einer Seite“: Sprungmarken)
 * **Tabelle** — mit Feinwertungsspalten und Auf-/Abstiegsmarkierung
 * **Kreuztabelle** — bei Hin- und Rückrunde beide Ergebnisse je Zelle
 * **Spielplan und Ergebnisse** je Runde, mit Termin und Spielfrei
@@ -129,15 +131,59 @@ Ausgaben:
 Die Saison erscheint hinter dem Titel des Wettbewerbs, sofern der Titel sie
 nicht schon enthält („2025/26“, „2025-26“ und „2025/2026“ gelten als gleich).
 
-Der gewählte Wettbewerb steht im Parameter `?wettbewerb=<alias>` und lässt sich
-direkt verlinken. Überschriften folgen der Tiefe im Baum (unter der
-Modulüberschrift `h2` für die oberste Ebene, `h3` darunter usw.).
+### Eine Staffel je Seite (Vorgabe)
+
+Das Modul zeigt je Aufruf eine Staffel und darin eine Ansicht. Oben stehen die
+Liganavigation (Gliederungsknoten nur als Beschriftung, die aktive Staffel
+hervorgehoben) und die Navigation der Ansichten. Ohne Angabe in der Adresse
+erscheint die erste Staffel.
+
+| Adresse | Ansicht | entsteht aus der Ausgabe |
+| --- | --- | --- |
+| `/<seite>/<liga>.html` | Startansicht (die erste der Ausgaben) | – |
+| `/<seite>/<liga>/ansicht/tabelle.html` | Tabelle | Tabelle |
+| `/<seite>/<liga>/ansicht/kreuztabelle.html` | Kreuztabelle | Kreuztabelle |
+| `/<seite>/<liga>/ansicht/termine.html` | alle Runden mit Terminen und Spiellokal | Spielplan und Ergebnisse |
+| `/<seite>/<liga>/runde/3.html` | eine Runde: Paarungen und Bretter, mit Blättern | Spielplan, Einzelergebnisse |
+| `/<seite>/<liga>/ansicht/aufstellung.html` | Meldelisten aller Mannschaften | Meldelisten |
+| `/<seite>/<liga>/aufstellung/<mannschaft>.html` | Meldeliste einer Mannschaft | Meldelisten |
+| `/<seite>/<liga>/mannschaft/<mannschaft>.html` | Mannschaftsseite: Meldeliste, Einzelbilanzen, alle Kämpfe | Meldelisten, Fortschritt, Spielplan |
+| `/<seite>/<liga>/ansicht/fortschritt.html` | Fortschrittstabelle | Fortschrittstabelle |
+| `/<seite>/<liga>/ansicht/statistik.html` | Spielerstatistik | Spielerstatistik |
+
+Die Startansicht hat nur die kurze Adresse, damit es keine zwei Adressen für
+dieselbe Seite gibt. Unbekannte Ligen, Ansichten, Runden oder Mannschaften und
+nicht eingestellte Ausgaben ergeben **404**.
+
+* `<liga>` ist der Alias der Staffel. Er wird beim Speichern aus dem Titel und
+  der Saison des Wettbewerbs gebildet (`landesliga-2026-27`) und ist damit über
+  alle Saisons eindeutig. Staffeln ohne Alias erscheinen mit ihrer ID.
+* `<mannschaft>` ist der Alias der Mannschaft, eindeutig innerhalb der Staffel
+  (`sc-rochade-1`). Fehlt er, wird er aus dem Namen gebildet.
+* **Querverweise**: Mannschaftsnamen in Tabelle, Kreuztabelle, Spielplan,
+  Einzelergebnissen und Bilanzen führen zur Mannschaftsseite, Rundentitel und
+  Kreuztabellenzellen zur Runde.
+* **Seitentitel**: „Staffel · Ansicht · Wettbewerb“.
+* **Brotkrumen**: Steht auf der Seite ein Brotkrumen-Modul, hängt das Bundle
+  Staffel und Ansicht an („Start › Ligen › Landesliga › 3. Runde“). Das klappt,
+  wenn das Schachligen-Modul in einem Artikel der Seite steht.
+* Ohne Auswahl in der Adresse wählt `?wettbewerb=<alias>` den Wettbewerb.
+
+### Alle Ligen auf einer Seite
+
+Mit dem Schalter stehen wie bis 0.2 alle Ligen und Staffeln untereinander, die
+Ausgaben zum Auf- und Zuklappen. Der gewählte Wettbewerb steht im Parameter
+`?wettbewerb=<alias>`. Überschriften folgen der Tiefe im Baum (unter der
+Modulüberschrift `h2` für die oberste Ebene, `h3` darunter usw.). Querverweise
+und eigene Adressen gibt es in diesem Modus nicht.
 
 ### Templates und Gestaltung
 
 | Template | Inhalt |
 | --- | --- |
-| `mod_schachligen` | Rahmen, Auswahl, Navigation, Staffeln |
+| `mod_schachligen` | Rahmen, Auswahl, Staffel bzw. alle Staffeln |
+| `schachligen_ligennavigation` | Liganavigation (eine Staffel je Seite) |
+| `schachligen_ansichtsnavigation` | Navigation der Ansichten mit den Runden |
 | `schachligen_tabelle` | Tabelle |
 | `schachligen_kreuztabelle` | Kreuztabelle |
 | `schachligen_runden` | Spielplan und Ergebnisse |
@@ -145,6 +191,10 @@ Modulüberschrift `h2` für die oberste Ebene, `h3` darunter usw.).
 | `schachligen_fortschritt` | Fortschrittstabelle |
 | `schachligen_statistik` | Spielerstatistik |
 | `schachligen_meldelisten` | Meldelisten |
+
+In den Ausgabe-Templates stehen die Querverweise in `$this->mannschaftUrl`
+(Mannschafts-ID → Adresse) und `$this->rundeUrl` (Runde → Adresse);
+`Schachligen::verweis($text, $url)` schreibt ohne Adresse nur den Text.
 
 Das mitgelieferte Stylesheet `bundles/contaoschachligen/schachligen.css` setzt
 nur Abstände, Ausrichtung und Markierungen; Schriften und Farben kommen vom

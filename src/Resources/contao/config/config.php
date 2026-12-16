@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 
 use Schachbulle\ContaoSchachligenBundle\Backend\Spielplan;
+use Schachbulle\ContaoSchachligenBundle\EventListener\Brotkrumen;
 use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
 
 /*
@@ -39,3 +40,8 @@ $GLOBALS['BE_MOD']['content']['schachligen'] = array
  * und 5.7 gleichermaßen (Module::findClass()).
  */
 $GLOBALS['FE_MOD']['schachligen']['schachligen_wettbewerb'] = Schachligen::class;
+
+/*
+ * Brotkrumen um Staffel und Ansicht ergänzen (eine Staffel je Aufruf)
+ */
+$GLOBALS['TL_HOOKS']['generateBreadcrumb'][] = array(Brotkrumen::class, 'ergaenzen');

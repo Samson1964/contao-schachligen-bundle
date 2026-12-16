@@ -33,6 +33,76 @@
 	margin-top: .5em;
 }
 
+/* Liganavigation (eine Staffel je Aufruf): Gruppen auf eigener Zeile */
+.mod_schachligen_wettbewerb .sl-ligennavigation ul,
+.mod_schachligen_wettbewerb .sl-ansichtsnavigation ul {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: .25em .9em;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.mod_schachligen_wettbewerb .sl-ligennavigation {
+	margin-bottom: .75em;
+}
+
+.mod_schachligen_wettbewerb .sl-ligennavigation li.sl-gruppe {
+	flex-basis: 100%;
+	font-weight: bold;
+	margin-top: .25em;
+}
+
+.mod_schachligen_wettbewerb .sl-ligennavigation li.sl-umbruch {
+	flex-basis: 100%;
+	height: 0;
+}
+
+/* Ansichtsnavigation als Leiste mit Trennlinie, Runden als kleine Zahlen */
+.mod_schachligen_wettbewerb .sl-ansichtsnavigation {
+	border-bottom: 1px solid rgba(0, 0, 0, .12);
+	padding-bottom: .5em;
+	margin-bottom: 1em;
+}
+
+.mod_schachligen_wettbewerb .sl-ansichtsnavigation .sl-runden {
+	display: inline-flex;
+	gap: .2em;
+	margin-left: .35em;
+}
+
+.mod_schachligen_wettbewerb .sl-ansichtsnavigation .sl-runden a,
+.mod_schachligen_wettbewerb .sl-ansichtsnavigation .sl-runden strong {
+	display: inline-block;
+	min-width: 1.6em;
+	text-align: center;
+	border-radius: 3px;
+}
+
+.mod_schachligen_wettbewerb .sl-ansichtsnavigation .sl-runden strong {
+	background: rgba(0, 0, 0, .08);
+}
+
+.mod_schachligen_wettbewerb .sl-blaettern {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: .75em;
+}
+
+.mod_schachligen_wettbewerb .sl-blaettern .sl-vor {
+	margin-left: auto;
+}
+
+.mod_schachligen_wettbewerb .sl-teil > h4 {
+	margin-top: 1.25em;
+}
+
+.mod_schachligen_wettbewerb td.sl-ort {
+	opacity: .75;
+}
+
 .mod_schachligen_wettbewerb .sl-liga {
 	margin-bottom: 2em;
 	scroll-margin-top: 1em;

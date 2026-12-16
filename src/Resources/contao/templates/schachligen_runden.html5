@@ -1,29 +1,37 @@
-<?php $t = $this->texte; ?>
+<?php
+use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
+
+$t = $this->texte;
+// Das Spiellokal steht nur in der Terminübersicht dabei
+$mitOrt = (bool) array_filter($this->spiellokale ?? array());
+$spalten = $mitOrt ? 5 : 4;
+?>
 <?php foreach ($this->runden as $runde): ?>
   <div class="sl-runde">
-    <p class="sl-runde-titel"><strong><?= $t['runde'] ?> <?= $runde['runde'] ?></strong><?php if ($runde['termin']): ?> · <?= $runde['termin'] ?><?php endif; ?></p>
+    <?php if ($this->rundenTitel ?? true): ?><p class="sl-runde-titel"><strong><?= Schachligen::verweis($t['runde'].' '.$runde['runde'], $this->rundeUrl[$runde['runde']] ?? null) ?></strong><?php if ($runde['termin']): ?> · <?= $runde['termin'] ?><?php endif; ?></p><?php elseif ($runde['termin']): ?><p class="sl-runde-titel"><?= $runde['termin'] ?></p><?php endif; ?>
     <div class="sl-scroll">
     <table class="sl-paarungen">
       <tbody>
         <?php foreach ($runde['paarungen'] as $p): ?>
           <tr<?php if ($p['gestrichen']): ?> class="sl-raus"<?php endif; ?>>
             <td class="sl-termin"><?= $p['termin'] !== $runde['termin'] ? $p['termin'] : '' ?><?php if ($p['uhrzeit']): ?> <?= $p['uhrzeit'] ?><?php endif; ?></td>
-            <td class="sl-heim"><?= $p['heimTitel'] ?></td>
+            <td class="sl-heim"><?= Schachligen::verweis((string) $p['heimTitel'], $this->mannschaftUrl[$p['heim']] ?? null) ?></td>
             <td class="sl-trenner">–</td>
-            <td class="sl-gast"><?= $p['gastTitel'] ?></td>
+            <td class="sl-gast"><?= Schachligen::verweis((string) $p['gastTitel'], $this->mannschaftUrl[$p['gast']] ?? null) ?></td>
             <td class="sl-ergebnis"><?= '' !== $p['text'] ? $p['text'] : '<span class="sl-offen">'.$t['offen'].'</span>' ?></td>
+            <?php if ($mitOrt): ?><td class="sl-ort"><?= $this->spiellokale[$p['heim']] ?? '' ?></td><?php endif; ?>
           </tr>
           <?php if ($p['manuellGrund'] || $p['bemerkung']): ?>
             <tr class="sl-bemerkung">
               <td></td>
-              <td colspan="4"><?= trim($p['manuellGrund'].($p['manuellGrund'] && $p['bemerkung'] ? ' – ' : '').$p['bemerkung']) ?></td>
+              <td colspan="<?= $spalten ?>"><?= trim($p['manuellGrund'].($p['manuellGrund'] && $p['bemerkung'] ? ' – ' : '').$p['bemerkung']) ?></td>
             </tr>
           <?php endif; ?>
         <?php endforeach; ?>
         <?php if ($runde['spielfrei']): ?>
           <tr class="sl-spielfrei">
             <td></td>
-            <td colspan="4"><?= $t['spielfrei'] ?>: <?= implode(', ', $runde['spielfrei']) ?></td>
+            <td colspan="<?= $spalten ?>"><?= $t['spielfrei'] ?>: <?= implode(', ', $runde['spielfrei']) ?></td>
           </tr>
         <?php endif; ?>
       </tbody>

@@ -22,6 +22,40 @@ $GLOBALS['TL_LANG']['MSC']['schachligen'] = array
 		'statistik'    => 'Spielerstatistik',
 		'meldelisten'  => 'Meldelisten',
 	),
+	// Einträge der Ansichtsnavigation (kurz)
+	'ansichten' => array
+	(
+		'tabelle'      => 'Tabelle',
+		'kreuztabelle' => 'Kreuztabelle',
+		'termine'      => 'Termine',
+		'runde'        => 'Runden',
+		'aufstellung'  => 'Aufstellungen',
+		'fortschritt'  => 'Fortschritt',
+		'statistik'    => 'Statistik',
+	),
+	// Überschriften der Ansichten, wo sie von der Navigation abweichen
+	'ansichtTitel' => array
+	(
+		'termine'      => 'Spielplan mit Terminen',
+		'fortschritt'  => 'Fortschrittstabelle',
+		'statistik'    => 'Spielerstatistik',
+	),
+	// Zwischenüberschriften, wenn eine Ansicht aus mehreren Teilen besteht
+	'teile' => array
+	(
+		'runden'       => 'Paarungen',
+		'einzel'       => 'Einzelergebnisse',
+		'meldelisten'  => 'Aufstellung',
+		'fortschritt'  => 'Einzelbilanzen',
+	),
+	'rundeNr'        => '%s. Runde',
+	'aufstellungVon' => 'Aufstellung %s',
+	'vorigeRunde'    => '‹ %s. Runde',
+	'naechsteRunde'  => '%s. Runde ›',
+	'ligen'          => 'Ligen',
+	'ansichtenNavigation' => 'Ansichten der Liga',
+	'keineStaffel'   => 'In diesem Wettbewerb sind noch keine Mannschaften gemeldet.',
+	'nichtsDa'       => 'Hierzu gibt es noch keine Angaben.',
 	'keinWettbewerb' => 'Es ist noch kein Wettbewerb veröffentlicht.',
 	'wettbewerb'     => 'Wettbewerb',
 	'anzeigen'       => 'Anzeigen',

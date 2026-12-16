@@ -176,6 +176,65 @@ class Datenlader
 	}
 
 	/**
+	 * Zählt die veröffentlichten Mannschaften mehrerer Ligen mit einer Abfrage.
+	 *
+	 * Die Liganavigation braucht nur die Unterscheidung zwischen Staffeln
+	 * (mit Mannschaften, verlinkt) und Gliederungsknoten (ohne, nur
+	 * Beschriftung); dafür sollen nicht alle Mannschaften geladen werden.
+	 *
+	 * @param array<int, int> $ligen IDs der Ligen
+	 *
+	 * @return array<int, int> Liga-ID => Anzahl; Ligen ohne Mannschaften fehlen
+	 */
+	public static function mannschaftszahlen(array $ligen): array
+	{
+		$ligen = array_filter(array_map('intval', $ligen));
+
+		if (array() === $ligen)
+		{
+			return array();
+		}
+
+		$zeilen = Database::getInstance()
+			->execute("SELECT pid, COUNT(*) AS anzahl FROM tl_schachligen_mannschaft WHERE published='1' AND pid IN (".implode(',', $ligen).') GROUP BY pid')
+			->fetchAllAssoc();
+
+		$ergebnis = array();
+
+		foreach ($zeilen as $zeile)
+		{
+			$ergebnis[(int) $zeile['pid']] = (int) $zeile['anzahl'];
+		}
+
+		return $ergebnis;
+	}
+
+	/**
+	 * Sucht eine Liga oder Staffel über ihren Alias.
+	 *
+	 * @param string $alias Der Alias aus der Adresse (auto_item)
+	 *
+	 * @return int ID der Liga; 0, wenn es keine Liga mit diesem Alias gibt.
+	 *             Wettbewerbe (Wurzelknoten) werden nicht gefunden, weil die
+	 *             Adresse immer eine Staffel bezeichnet. Ligen ohne Alias
+	 *             (Datensätze von Hand angelegt) stehen mit ihrer ID in der
+	 *             Adresse, siehe Schachligen::ligaAlias().
+	 */
+	public static function ligaNachAlias(string $alias): int
+	{
+		if ('' === $alias)
+		{
+			return 0;
+		}
+
+		return (int) Database::getInstance()
+			->prepare("SELECT id FROM tl_schachligen WHERE (alias=? OR (alias='' AND id=?)) AND pid>0")
+			->limit(1)
+			->execute($alias, ctype_digit($alias) ? (int) $alias : 0)
+			->id;
+	}
+
+	/**
 	 * Liest die Spieler mehrerer Ligen auf einmal.
 	 *
 	 * Gebraucht wird der ganze Wettbewerb, weil Ersatzspieler aus einer

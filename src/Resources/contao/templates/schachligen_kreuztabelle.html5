@@ -1,4 +1,6 @@
 <?php
+use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
+
 $t = $this->texte;
 $nummern = array();
 
@@ -23,17 +25,17 @@ foreach ($this->reihenfolge as $i => $z) {
     <?php foreach ($this->reihenfolge as $zeile): ?>
       <tr<?php if ($zeile['zurueckgezogen']): ?> class="sl-raus"<?php endif; ?>>
         <td class="sl-rang"><?= null === $zeile['rang'] ? '–' : $zeile['rang'].'.' ?></td>
-        <td class="sl-name"><?= $zeile['title'] ?></td>
+        <td class="sl-name"><?= Schachligen::verweis((string) $zeile['title'], $this->mannschaftUrl[$zeile['id']] ?? null) ?></td>
         <?php foreach ($this->reihenfolge as $spalte): ?>
           <?php if ($zeile['id'] === $spalte['id']): ?>
             <td class="sl-zelle sl-diagonale" aria-hidden="true"></td>
           <?php else: ?>
             <?php $eintraege = $this->zellen[$zeile['id']][$spalte['id']] ?? array(); ?>
-            <td class="sl-zelle"><?php foreach ($eintraege as $k => $e): ?><?php if ($k > 0): ?><br><?php endif; ?><span class="<?= $e['heim'] ? 'sl-heim' : 'sl-gast' ?>" title="<?= $t['runde'] ?> <?= $e['runde'] ?>"><?= '' !== $e['text'] ? $e['text'] : '·' ?></span><?php endforeach; ?></td>
+            <td class="sl-zelle"><?php foreach ($eintraege as $k => $e): ?><?php if ($k > 0): ?><br><?php endif; ?><span class="<?= $e['heim'] ? 'sl-heim' : 'sl-gast' ?>" title="<?= $t['runde'] ?> <?= $e['runde'] ?>"><?= Schachligen::verweis('' !== $e['text'] ? $e['text'] : '·', $this->rundeUrl[$e['runde']] ?? null) ?></span><?php endforeach; ?></td>
           <?php endif; ?>
         <?php endforeach; ?>
-        <td class="sl-zahl sl-mp"><?= \Schachbulle\ContaoSchachligenBundle\Module\Schachligen::punkte($zeile['mp']) ?></td>
-        <td class="sl-zahl"><?= \Schachbulle\ContaoSchachligenBundle\Module\Schachligen::punkte($zeile['bp']) ?></td>
+        <td class="sl-zahl sl-mp"><?= Schachligen::punkte($zeile['mp']) ?></td>
+        <td class="sl-zahl"><?= Schachligen::punkte($zeile['bp']) ?></td>
       </tr>
     <?php endforeach; ?>
   </tbody>

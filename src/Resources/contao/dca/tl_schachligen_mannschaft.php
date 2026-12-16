@@ -121,7 +121,7 @@ $GLOBALS['TL_DCA']['tl_schachligen_mannschaft'] = array
 	// Paletten
 	'palettes' => array
 	(
-		'default'                     => '{title_legend},title,losnummer;{verein_legend},verein,nummer;{kontakt_legend},kapitaen,kapitaenEmail,kapitaenTelefon,spiellokal;{status_legend:hide},zurueckgezogen,hinweis;{publish_legend},published',
+		'default'                     => '{title_legend},title,alias,losnummer;{verein_legend},verein,nummer;{kontakt_legend},kapitaen,kapitaenEmail,kapitaenTelefon,spiellokal;{status_legend:hide},zurueckgezogen,hinweis;{publish_legend},published',
 	),
 
 	// Felder
@@ -148,6 +148,17 @@ $GLOBALS['TL_DCA']['tl_schachligen_mannschaft'] = array
 			'inputType'               => 'text',
 			'eval'                    => array('mandatory'=>true, 'maxlength'=>255, 'tl_class'=>'w50'),
 			'sql'                     => "varchar(255) NOT NULL default ''"
+		),
+		'alias' => array
+		(
+			'exclude'                 => true,
+			'inputType'               => 'text',
+			'eval'                    => array('rgxp'=>'alias', 'doNotCopy'=>true, 'maxlength'=>128, 'tl_class'=>'w50'),
+			'save_callback'           => array
+			(
+				array(Mannschaft::class, 'aliasErzeugen'),
+			),
+			'sql'                     => "varchar(128) BINARY NOT NULL default ''"
 		),
 		'losnummer' => array
 		(
