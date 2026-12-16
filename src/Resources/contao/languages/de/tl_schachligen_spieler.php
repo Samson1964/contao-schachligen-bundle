@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 $GLOBALS['TL_LANG']['tl_schachligen_spieler']['rang'] = array('Rangnummer', 'Platz in der Meldeliste, z. B. 1 bis 16 oder 101, 102 … nach den Regeln der Ausschreibung.');
 $GLOBALS['TL_LANG']['tl_schachligen_spieler']['titel'] = array('Titel', 'FIDE-Titel des Spielers.');
+$GLOBALS['TL_LANG']['tl_schachligen_spieler']['akadTitel'] = array('Akademischer Titel', 'Zum Beispiel „Dr.“ oder „Prof. Dr.“; erscheint vor dem Vornamen. Nicht in den Vornamen schreiben, sonst stimmen Suche und Sortierung nicht.');
+$GLOBALS['TL_LANG']['tl_schachligen_spieler']['land'] = array('Föderation', 'FIDE-Föderation mit drei Buchstaben, z. B. GER, NED oder UKR.');
 $GLOBALS['TL_LANG']['tl_schachligen_spieler']['nachname'] = array('Nachname', 'Nachname des Spielers.');
 $GLOBALS['TL_LANG']['tl_schachligen_spieler']['vorname'] = array('Vorname', 'Vorname des Spielers.');
 $GLOBALS['TL_LANG']['tl_schachligen_spieler']['dwz'] = array('DWZ', 'Deutsche Wertungszahl zum Meldeschluss. Grundlage für Gegnerschnitt, Erwartung und Leistung.');

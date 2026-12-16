@@ -14,7 +14,9 @@ namespace Schachbulle\ContaoSchachligenBundle\Module;
 use Contao\BackendTemplate;
 use Contao\Config;
 use Contao\CoreBundle\Exception\PageNotFoundException;
+use Contao\CoreBundle\Exception\ResponseException;
 use Contao\CoreBundle\Routing\ResponseContext\HtmlHeadBag\HtmlHeadBag;
+use Contao\Database;
 use Contao\Date;
 use Contao\FrontendTemplate;
 use Contao\Input;
@@ -26,7 +28,9 @@ use Schachbulle\ContaoSchachligenBundle\Classes\Ansicht;
 use Schachbulle\ContaoSchachligenBundle\Classes\Auswertung;
 use Schachbulle\ContaoSchachligenBundle\Classes\Datenlader;
 use Schachbulle\ContaoSchachligenBundle\Classes\Format;
+use Schachbulle\ContaoSchachligenBundle\Classes\Pgn;
 use Schachbulle\ContaoSchachligenBundle\Classes\Wertung;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Frontend-Modul "Schachligen: Wettbewerb".
@@ -131,6 +135,12 @@ class Schachligen extends Module
 			return;
 		}
 
+		// Herunterladen von Partien (?pgn=<Paarung> oder ?pgn=<Paarung>-<Brett>) beendet den Aufruf
+		if (null !== Input::get('pgn'))
+		{
+			$this->pgnAusliefern((string) Input::get('pgn'), $wettbewerbe);
+		}
+
 		$this->wertung = Wertung::modus((string) $this->schachligen_wertung);
 		$ausgaben = array_values(array_intersect(StringUtil::deserialize($this->schachligen_ausgaben, true), self::AUSGABEN));
 		$aktuell = null;
@@ -195,6 +205,104 @@ class Schachligen extends Module
 		}
 
 		$this->Template->ligen = $ligen;
+	}
+
+	/**
+	 * Liefert die Partien einer Paarung oder eines Bretts als PGN-Datei aus.
+	 *
+	 * Ausgeliefert wird nur, was das Modul auch anzeigen dürfte: eine
+	 * veröffentlichte Paarung in einer veröffentlichten Staffel eines der
+	 * erlaubten Wettbewerbe. Die Zuordnung zu den Brettern rechnet
+	 * Classes\Pgn wie in den Einzelergebnissen.
+	 *
+	 * @param string                           $wert        „<Paarung-ID>“ oder „<Paarung-ID>-<Brett>“
+	 * @param array<int, array<string, mixed>> $wettbewerbe Die im Modul erlaubten Wettbewerbe
+	 *
+	 * @throws ResponseException     Immer bei Erfolg, mit der Datei als Antwort
+	 * @throws PageNotFoundException Wenn es die Partie nicht gibt oder sie nicht gezeigt werden darf
+	 */
+	private function pgnAusliefern(string $wert, array $wettbewerbe): void
+	{
+		if (1 !== preg_match('/^([1-9]\d*)(?:-([1-9]\d?))?$/', $wert, $m))
+		{
+			throw new PageNotFoundException('Schachligen: ungültige PGN-Adresse');
+		}
+
+		$db = Database::getInstance();
+		$zeile = $db->prepare("SELECT * FROM tl_schachligen_paarung WHERE id=? AND published='1'")->execute((int) $m[1]);
+
+		if (!$zeile->numRows || '' === trim((string) $zeile->pgn))
+		{
+			throw new PageNotFoundException('Schachligen: keine Partien');
+		}
+
+		$staffel = (int) $zeile->pid;
+		$wettbewerb = $this->wettbewerbMitId($wettbewerbe, Datenlader::wettbewerbVon($staffel));
+		$ligen = null === $wettbewerb ? array() : array_map(static fn (array $e): int => (int) $e['liga']['id'], Datenlader::baum((int) $wettbewerb['id']));
+
+		if (!\in_array($staffel, $ligen, true))
+		{
+			throw new PageNotFoundException('Schachligen: Staffel nicht freigegeben');
+		}
+
+		$partien = Pgn::partien((string) $zeile->pgn);
+		$name = 'paarung-'.(int) $m[1];
+
+		if (isset($m[2]))
+		{
+			$bretter = (int) $db->prepare('SELECT bretter FROM tl_schachligen WHERE id=?')->execute($staffel)->bretter;
+			$paarung = Datenlader::paarungAusZeile($zeile->row(), max(1, $bretter));
+			$ids = array_filter(array_merge(array_column($paarung['bretter'], 'heim'), array_column($paarung['bretter'], 'gast')));
+			$spieler = array();
+
+			if (array() !== $ids)
+			{
+				foreach ($db->execute('SELECT id, nachname FROM tl_schachligen_spieler WHERE id IN ('.implode(',', array_map('intval', $ids)).')')->fetchAllAssoc() as $person)
+				{
+					$spieler[(int) $person['id']] = $person;
+				}
+			}
+
+			$zuordnung = Pgn::zuordnen($partien, \count($paarung['bretter']), self::pgnNamen($paarung['bretter'], $spieler));
+
+			if (!isset($zuordnung['bretter'][(int) $m[2]]))
+			{
+				throw new PageNotFoundException('Schachligen: keine Partie an diesem Brett');
+			}
+
+			$partien = array($zuordnung['bretter'][(int) $m[2]]);
+			$name .= '-brett-'.(int) $m[2];
+		}
+
+		throw new ResponseException(new Response(implode("\n\n", $partien)."\n", 200, array
+		(
+			'Content-Type'        => 'application/x-chess-pgn; charset=utf-8',
+			'Content-Disposition' => 'attachment; filename="'.$name.'.pgn"',
+		)));
+	}
+
+	/**
+	 * Stellt die Nachnamen der Spieler je Brett für Classes\Pgn::zuordnen() zusammen.
+	 *
+	 * @param array<int, array<string, mixed>> $bretter Bretter der Paarung (heim, gast = Spieler-ID)
+	 * @param array<int, array<string, mixed>> $spieler Spieler-ID => Datensatz mit nachname
+	 *
+	 * @return array<int, array{0: string, 1: string}> Brettnummer (ab 1) => Nachnamen
+	 */
+	private static function pgnNamen(array $bretter, array $spieler): array
+	{
+		$namen = array();
+
+		foreach (array_values($bretter) as $i => $brett)
+		{
+			$namen[$i + 1] = array
+			(
+				(string) ($spieler[(int) $brett['heim']]['nachname'] ?? ''),
+				(string) ($spieler[(int) $brett['gast']]['nachname'] ?? ''),
+			);
+		}
+
+		return $namen;
 	}
 
 	/**
@@ -812,6 +920,7 @@ class Schachligen extends Module
 		$vorlage->liga = $liga;
 		// Wertungsspalten („dwz“, „elo“, „dwzElo“) für alle Ausgaben mit Spielern
 		$vorlage->wertung = Wertung::spalten($this->wertung);
+		$vorlage->land = !empty($this->schachligen_land);
 		$vorlage->rechenzahl = Wertung::rechenzahl($this->wertung);
 		$vorlage->mannschaftUrl = $verweise['mannschaft'] ?? array();
 		$vorlage->rundeUrl = $verweise['runde'] ?? array();
@@ -832,6 +941,7 @@ class Schachligen extends Module
 				$vorlage->zeilen = $auswertung->tabelle();
 				$vorlage->aufsteiger = (int) $liga['aufsteiger'];
 				$vorlage->absteiger = (int) $liga['absteiger'];
+				$vorlage->ausgaenge = array_map(static fn (array $m): string => (string) ($m['ausgang'] ?? ''), $mannschaften);
 				$vorlage->berliner = \in_array('bw', (array) $einstellungen['feinwertung'], true);
 				break;
 
@@ -947,7 +1057,9 @@ class Schachligen extends Module
 	 *                                          heimSpieler und gastSpieler (Datensatz oder
 	 *                                          null, für wertungszellen()). Der Mannschaftsname heißt
 	 *                                          weiter heimTitel; deshalb trägt der
-	 *                                          FIDE-Titel den Zusatz „Fide“.
+	 *                                          FIDE-Titel den Zusatz „Fide“. Mit hinterlegten
+	 *                                          Partien kommen je Paarung und Brett pgnUrl
+	 *                                          (Adresse zum Herunterladen, sonst leer) dazu.
 	 */
 	private function rundenAufbereiten(array $runden, array $spieler): array
 	{
@@ -976,6 +1088,21 @@ class Schachligen extends Module
 
 					$runden[$r]['paarungen'][$p]['bretter'][$b]['text'] = self::ergebniszeichen((string) $brett['ergebnis']);
 				}
+
+				// Partien zum Herunterladen: alle der Paarung und je Brett die zugeordnete
+				$runden[$r]['paarungen'][$p]['pgnUrl'] = '';
+
+				if ('' !== trim((string) ($paarung['pgn'] ?? '')) && (int) ($paarung['id'] ?? 0) > 0)
+				{
+					$basis = self::seitenUrl('').'?pgn='.(int) $paarung['id'];
+					$zuordnung = Pgn::zuordnen(Pgn::partien((string) $paarung['pgn']), \count($paarung['bretter']), self::pgnNamen($paarung['bretter'], $spieler));
+					$runden[$r]['paarungen'][$p]['pgnUrl'] = $basis;
+
+					foreach (array_keys($paarung['bretter']) as $b)
+					{
+						$runden[$r]['paarungen'][$p]['bretter'][$b]['pgnUrl'] = isset($zuordnung['bretter'][$b + 1]) ? $basis.'-'.($b + 1) : '';
+					}
+				}
 			}
 		}
 
@@ -985,13 +1112,17 @@ class Schachligen extends Module
 	/**
 	 * Setzt den Anzeigenamen eines Spielers zusammen.
 	 *
+	 * Der akademische Titel steht vor dem Vornamen („Prof. Dr. Christian Mann“),
+	 * der FIDE-Titel nicht: Den setzen die Templates in eine eigene Spalte bzw.
+	 * ein eigenes Element.
+	 *
 	 * @param array<string, mixed> $spieler Datensatz aus tl_schachligen_spieler
 	 *
-	 * @return string "Vorname Nachname", bei fehlendem Vornamen nur der Nachname
+	 * @return string "Titel Vorname Nachname", fehlende Teile entfallen
 	 */
 	public static function name(array $spieler): string
 	{
-		return trim($spieler['vorname'].' '.$spieler['nachname']);
+		return trim((string) preg_replace('/\s+/u', ' ', ($spieler['akadTitel'] ?? '').' '.$spieler['vorname'].' '.$spieler['nachname']));
 	}
 
 	/**

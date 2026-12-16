@@ -17,6 +17,7 @@ use Contao\Environment;
 use Contao\Input;
 use Contao\Message;
 use Schachbulle\ContaoSchachligenBundle\Classes\Berger;
+use Schachbulle\ContaoSchachligenBundle\Classes\Format;
 
 /**
  * Legt den kompletten Spielplan einer Staffel nach den Berger-Tabellen an.
@@ -109,9 +110,8 @@ class Spielplan
 	/**
 	 * Liest die Rundentermine aus dem Textfeld der Staffel.
 	 *
-	 * Erwartet je Zeile ein Datum im Format TT.MM.JJJJ (auch mit
-	 * einstelligem Tag oder Monat). Leere oder unlesbare Zeilen ergeben einen
-	 * leeren Eintrag, damit die Zählung der Runden nicht verrutscht.
+	 * Bleibt für bestehende Aufrufer erhalten; die Regeln stehen in
+	 * Format::rundentermine(), weil auch die Auswertung sie braucht.
 	 *
 	 * @param string $text Inhalt des Feldes rundentermine
 	 *
@@ -119,20 +119,6 @@ class Spielplan
 	 */
 	public static function termine(string $text): array
 	{
-		$termine = array();
-
-		foreach (preg_split('/\R/', trim($text)) ?: array() as $zeile)
-		{
-			if (preg_match('/^\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/', $zeile, $treffer))
-			{
-				$termine[] = (int) mktime(0, 0, 0, (int) $treffer[2], (int) $treffer[1], (int) $treffer[3]);
-			}
-			else
-			{
-				$termine[] = '';
-			}
-		}
-
-		return '' === trim($text) ? array() : $termine;
+		return Format::rundentermine($text);
 	}
 }

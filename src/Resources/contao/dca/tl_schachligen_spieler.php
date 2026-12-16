@@ -113,7 +113,7 @@ $GLOBALS['TL_DCA']['tl_schachligen_spieler'] = array
 	// Paletten
 	'palettes' => array
 	(
-		'default'                     => '{name_legend},rang,titel,nachname,vorname;{wertung_legend},dwz,dwzIndex,elo,fideId,zps;{publish_legend},published',
+		'default'                     => '{name_legend},rang,titel,akadTitel,land,nachname,vorname;{wertung_legend},dwz,dwzIndex,elo,fideId,zps;{publish_legend},published',
 	),
 
 	// Felder
@@ -148,6 +148,26 @@ $GLOBALS['TL_DCA']['tl_schachligen_spieler'] = array
 			'options'                 => array('GM', 'IM', 'FM', 'CM', 'WGM', 'WIM', 'WFM', 'WCM'),
 			'eval'                    => array('includeBlankOption'=>true, 'tl_class'=>'w50'),
 			'sql'                     => "varchar(4) NOT NULL default ''"
+		),
+		'akadTitel' => array
+		(
+			'exclude'                 => true,
+			'inputType'               => 'text',
+			'eval'                    => array('maxlength'=>32, 'tl_class'=>'w50'),
+			'sql'                     => "varchar(32) NOT NULL default ''"
+		),
+		// FIDE-Föderation, drei Großbuchstaben (GER, NED, UKR …)
+		'land' => array
+		(
+			'exclude'                 => true,
+			'filter'                  => true,
+			'inputType'               => 'text',
+			'eval'                    => array('maxlength'=>3, 'minlength'=>3, 'rgxp'=>'alpha', 'tl_class'=>'w50'),
+			'save_callback'           => array
+			(
+				array(Spieler::class, 'landGross'),
+			),
+			'sql'                     => "char(3) NOT NULL default ''"
 		),
 		'nachname' => array
 		(

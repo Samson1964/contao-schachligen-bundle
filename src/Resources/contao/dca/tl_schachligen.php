@@ -107,6 +107,13 @@ $GLOBALS['TL_DCA']['tl_schachligen'] = array
 				'primary'             => true,
 				'button_callback'     => array(Baum::class, 'nurBeiLigen'),
 			),
+			// Tabelle der Staffel, um Eingaben ohne Frontend-Seite zu prüfen
+			'tabelle' => array
+			(
+				'href'                => 'key=tabelle',
+				'icon'                => 'bundles/contaoschachligen/images/tabelle.svg',
+				'button_callback'     => array(Baum::class, 'nurBeiLigen'),
+			),
 			'copy' => array
 			(
 				'href'                => 'act=paste&amp;mode=copy',

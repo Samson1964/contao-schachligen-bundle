@@ -9,7 +9,9 @@ declare(strict_types=1);
  * @license   LGPL-3.0-or-later
  */
 
+use Schachbulle\ContaoSchachligenBundle\Backend\Import;
 use Schachbulle\ContaoSchachligenBundle\Backend\Spielplan;
+use Schachbulle\ContaoSchachligenBundle\Backend\Tabelle;
 use Schachbulle\ContaoSchachligenBundle\EventListener\Brotkrumen;
 use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
 
@@ -18,8 +20,9 @@ use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
  *
  * Der Baum tl_schachligen trägt Wettbewerbe (oberste Ebene) und Ligen bzw.
  * Staffeln (beliebig tief darunter). An jeder Liga hängen Mannschaften (mit
- * Meldelisten) und Paarungen. Der Schlüssel "spielplan" ist ein
- * key-Rückruf, aufgerufen über &key=spielplan aus der Paarungsliste.
+ * Meldelisten) und Paarungen. Die übrigen Schlüssel sind key-Rückrufe:
+ * &key=spielplan und &key=importPaarungen aus der Paarungsliste,
+ * &key=importMeldeliste aus der Mannschaftsliste, &key=tabelle aus dem Baum.
  */
 $GLOBALS['BE_MOD']['content']['schachligen'] = array
 (
@@ -31,6 +34,9 @@ $GLOBALS['BE_MOD']['content']['schachligen'] = array
 		'tl_schachligen_paarung',
 	),
 	'spielplan' => array(Spielplan::class, 'erzeugen'),
+	'tabelle'   => array(Tabelle::class, 'anzeigen'),
+	'importMeldeliste' => array(Import::class, 'meldeliste'),
+	'importPaarungen'  => array(Import::class, 'paarungen'),
 );
 
 /*

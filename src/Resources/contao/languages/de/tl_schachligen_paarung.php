@@ -21,6 +21,7 @@ $GLOBALS['TL_LANG']['tl_schachligen_paarung']['manuellHeim'] = array('Brettpunkt
 $GLOBALS['TL_LANG']['tl_schachligen_paarung']['manuellGast'] = array('Brettpunkte Gast', 'Zum Beispiel „0“ oder „3,5“.');
 $GLOBALS['TL_LANG']['tl_schachligen_paarung']['manuellGrund'] = array('Begründung', 'Erscheint im Frontend beim Ergebnis, z. B. „kampflos“ oder „Entscheid des Schiedsgerichts vom 3.12.“.');
 $GLOBALS['TL_LANG']['tl_schachligen_paarung']['bemerkung'] = array('Bemerkung', 'Freier Text, erscheint im Frontend unter dem Kampf.');
+$GLOBALS['TL_LANG']['tl_schachligen_paarung']['pgn'] = array('Partien', 'Die Partien dieser Paarung im PGN-Format, beliebig viele hintereinander. Zugeordnet werden sie über die Kopfzeile „Board“, „Round“ in der Form „Runde.Brett“ oder die Nachnamen in „White“ und „Black“, sonst der Reihe nach. Im Frontend lassen sie sich aus den Einzelergebnissen herunterladen.');
 $GLOBALS['TL_LANG']['tl_schachligen_paarung']['published'] = array('Veröffentlicht', 'Nur veröffentlichte Paarungen erscheinen im Frontend und zählen für die Tabelle.');
 
 for ($i = 1; $i <= Baum::MAX_BRETTER; ++$i)
@@ -44,6 +45,7 @@ $GLOBALS['TL_LANG']['tl_schachligen_paarung']['paarung_legend'] = 'Paarung';
 $GLOBALS['TL_LANG']['tl_schachligen_paarung']['bretter_legend'] = 'Bretter';
 $GLOBALS['TL_LANG']['tl_schachligen_paarung']['wertung_legend'] = 'Festgesetztes Ergebnis';
 $GLOBALS['TL_LANG']['tl_schachligen_paarung']['bemerkung_legend'] = 'Bemerkung';
+$GLOBALS['TL_LANG']['tl_schachligen_paarung']['pgn_legend'] = 'Partien (PGN)';
 $GLOBALS['TL_LANG']['tl_schachligen_paarung']['publish_legend'] = 'Veröffentlichung';
 
 $GLOBALS['TL_LANG']['tl_schachligen_paarung']['keinePunktzahl'] = 'Bitte eine Punktzahl wie 4,5 oder 4½ eingeben.';
@@ -60,3 +62,20 @@ $GLOBALS['TL_LANG']['tl_schachligen_paarung']['copy'] = array('Duplizieren', 'Pa
 $GLOBALS['TL_LANG']['tl_schachligen_paarung']['delete'] = array('Löschen', 'Paarung ID %s löschen');
 $GLOBALS['TL_LANG']['tl_schachligen_paarung']['toggle'] = array('Veröffentlichen', 'Paarung ID %s veröffentlichen/verstecken');
 $GLOBALS['TL_LANG']['tl_schachligen_paarung']['show'] = array('Details', 'Details der Paarung ID %s anzeigen');
+
+// Prüfungen beim Speichern (Classes\Pruefung): Fehler verhindern das Speichern, Warnungen nicht
+$GLOBALS['TL_LANG']['tl_schachligen_paarung']['pruefung'] = array
+(
+	'gleicheMannschaft'       => 'Heim- und Gastmannschaft sind dieselbe Mannschaft.',
+	'mannschaftDoppelt'       => '%s spielt in Runde %d schon in einer anderen Paarung.',
+	'begegnungDoppelt'        => 'Diese Begegnung ist in dieser Staffel schon angesetzt (Runde %d).',
+	'spielerDoppelt'          => '%s steht schon an Brett %d dieser Paarung.',
+	'spielerZweimal'          => '%s spielt in Runde %d schon in der Paarung %s.',
+	'spielerZweimalOhneDatum' => '%s spielt in Runde %d auch in der Paarung %s einer anderen Staffel; mindestens einer der Kämpfe hat kein Datum.',
+	'brettOhneErgebnis'       => 'Brett %d hat Spieler, aber kein Ergebnis.',
+	'ergebnisOhneSpieler'     => 'Brett %d hat das Ergebnis %s, aber ein dafür nötiger Spieler fehlt.',
+	'reihenfolge'             => 'Brett %1$d: %2$s steht in der Meldeliste vor %4$s an Brett %3$d.',
+	'pgnZuViele'              => '%1$d Partien hinterlegt, aber nur %2$d Bretter – die überzähligen sind keinem Brett zugeordnet.',
+);
+
+$GLOBALS['TL_LANG']['tl_schachligen_paarung']['importPaarungen'] = array('Paarungen importieren', 'Paarungen mit Brettern und Ergebnissen aus einer CSV-Datei übernehmen');

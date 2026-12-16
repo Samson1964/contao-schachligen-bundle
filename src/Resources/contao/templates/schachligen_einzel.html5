@@ -11,7 +11,7 @@ $t = $this->texte;
     <?php foreach ($gespielt as $p): ?>
       <div class="sl-scroll">
       <table class="sl-bretter">
-        <caption><?= Schachligen::verweis((string) $p['heimTitel'], $this->mannschaftUrl[$p['heim']] ?? null) ?> – <?= Schachligen::verweis((string) $p['gastTitel'], $this->mannschaftUrl[$p['gast']] ?? null) ?> <strong><?= $p['text'] ?></strong><?php if ($p['manuellGrund']): ?> <span class="sl-zusatz">(<?= $p['manuellGrund'] ?>)</span><?php endif; ?></caption>
+        <caption><?= Schachligen::verweis((string) $p['heimTitel'], $this->mannschaftUrl[$p['heim']] ?? null) ?> – <?= Schachligen::verweis((string) $p['gastTitel'], $this->mannschaftUrl[$p['gast']] ?? null) ?> <strong><?= $p['text'] ?></strong><?php if ($p['manuellGrund']): ?> <span class="sl-zusatz">(<?= $p['manuellGrund'] ?>)</span><?php endif; ?><?php if (!empty($p['pgnUrl'])): ?> <a class="sl-pgn" href="<?= $p['pgnUrl'] ?>" title="<?= $t['pgnAlleLang'] ?? '' ?>"><?= $t['pgnAlle'] ?? 'PGN' ?></a><?php endif; ?></caption>
         <thead>
           <tr>
             <th class="sl-zahl"><?= $t['brett'] ?></th>
@@ -27,10 +27,10 @@ $t = $this->texte;
             <?php if ('' === $brett['ergebnis'] && '' === $brett['heimName'] && '' === $brett['gastName']) continue; ?>
             <tr>
               <td class="sl-zahl"><?= $b + 1 ?></td>
-              <td class="sl-name"><?php if ($brett['heimFideTitel']): ?><span class="sl-titel"><?= $brett['heimFideTitel'] ?></span> <?php endif; ?><?= $brett['heimName'] ?></td>
+              <td class="sl-name"><?php if ($brett['heimFideTitel']): ?><span class="sl-titel"><?= $brett['heimFideTitel'] ?></span> <?php endif; ?><?= $brett['heimName'] ?><?php if ($this->land && !empty($brett['heimSpieler']['land'])): ?> <span class="sl-land"><?= $brett['heimSpieler']['land'] ?></span><?php endif; ?></td>
               <?= Schachligen::wertungszellen($brett['heimSpieler'], $this->wertung, $t) ?>
-              <td class="sl-ergebnis"><?= $brett['text'] ?></td>
-              <td class="sl-name"><?php if ($brett['gastFideTitel']): ?><span class="sl-titel"><?= $brett['gastFideTitel'] ?></span> <?php endif; ?><?= $brett['gastName'] ?></td>
+              <td class="sl-ergebnis"><?= Schachligen::verweis($brett['text'], $brett['pgnUrl'] ?? null, $t['pgnBrett'] ?? '') ?></td>
+              <td class="sl-name"><?php if ($brett['gastFideTitel']): ?><span class="sl-titel"><?= $brett['gastFideTitel'] ?></span> <?php endif; ?><?= $brett['gastName'] ?><?php if ($this->land && !empty($brett['gastSpieler']['land'])): ?> <span class="sl-land"><?= $brett['gastSpieler']['land'] ?></span><?php endif; ?></td>
               <?= Schachligen::wertungszellen($brett['gastSpieler'], $this->wertung, $t) ?>
             </tr>
           <?php endforeach; ?>

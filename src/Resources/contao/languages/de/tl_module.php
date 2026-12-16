@@ -17,6 +17,7 @@ $GLOBALS['TL_LANG']['tl_module']['schachligen_alleLigen'] = array('Alle Ligen au
 $GLOBALS['TL_LANG']['tl_module']['schachligen_ausgaben'] = array('Ausgaben', 'Welche Ausgaben je Liga bzw. Staffel erscheinen, in der hier eingestellten Reihenfolge. Bei einer Staffel je Aufruf bestimmt die Reihenfolge die Navigation der Ansichten, die erste Übersicht ist die Startansicht; „Spielplan und Ergebnisse“ ergibt die Termine und die Rundenseiten, „Einzelergebnisse“ die Bretter auf den Rundenseiten.');
 $GLOBALS['TL_LANG']['tl_module']['schachligen_offen'] = array('Aufgeklappt', 'Nur bei „Alle Ligen auf einer Seite“: Diese Ausgaben sind beim Laden der Seite aufgeklappt, alle anderen zugeklappt.');
 $GLOBALS['TL_LANG']['tl_module']['schachligen_wertung'] = array('Wertungszahlen', 'Welche Wertungszahlen Einzelergebnisse, Meldelisten, Fortschrittstabelle und Spielerstatistik zeigen. Gegnerschnitt, Erwartung und Leistung der Spielerstatistik rechnen nur bei „nur Elo“ mit der Elo, sonst mit der DWZ.');
+$GLOBALS['TL_LANG']['tl_module']['schachligen_land'] = array('Föderation anzeigen', 'Das FIDE-Kürzel der Spieler (GER, NED …) in Meldelisten und Einzelergebnissen zeigen.');
 $GLOBALS['TL_LANG']['tl_module']['schachligen_wertungsliste'] = array
 (
 	'beide'  => 'DWZ und Elo (zwei Spalten)',

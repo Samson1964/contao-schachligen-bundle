@@ -26,7 +26,8 @@ namespace Schachbulle\ContaoSchachligenBundle\Classes;
  * - Paarungen:    Liste von array(id, runde, datum, uhrzeit, heim, gast,
  *                 bretter => Liste von array(heim, gast, ergebnis),
  *                 manuellHeim => float|null, manuellGast => float|null)
- * - Einstellungen: array(bretter, mpSieg, mpRemis, mpNiederlage, feinwertung)
+ * - Einstellungen: array(bretter, mpSieg, mpRemis, mpNiederlage, feinwertung,
+ *                 rundentermine => Liste, Index 0 = Runde 1, Zeitstempel oder '')
  * - Spieler:      id => array(id, pid, rang, vorname, nachname, titel, dwz, elo)
  */
 class Auswertung
@@ -50,6 +51,20 @@ class Auswertung
 	 * Ergebnisse, die nicht am Brett entschieden wurden.
 	 */
 	public const KAMPFLOS = array('+:-', '-:+', '-:-');
+
+	/**
+	 * Mögliche Werte des Mannschaftsfeldes „Ausgang“ und ihre Farbe in der Tabelle.
+	 *
+	 * Rückzug nach der Saison wird wie ein Abstieg markiert, Verzicht auf den
+	 * Aufstieg gar nicht: Die Mannschaft bleibt in der Liga.
+	 */
+	public const AUSGAENGE = array
+	(
+		'auf'      => 'auf',
+		'ab'       => 'ab',
+		'verzicht' => '',
+		'rueckzug' => 'ab',
+	);
 
 	/**
 	 * Mögliche Kriterien der Feinwertung, in der Reihenfolge der Voreinstellung.
@@ -95,6 +110,7 @@ class Auswertung
 				'mpRemis'      => 1,
 				'mpNiederlage' => 0,
 				'feinwertung'  => array('bp'),
+				'rundentermine' => array(),
 			),
 			$einstellungen
 		);
@@ -287,6 +303,10 @@ class Auswertung
 	/**
 	 * Ordnet die Paarungen nach Runden und ergänzt die Ergebnisse.
 	 *
+	 * Das Datum einer Runde kommt aus den Rundenterminen der Staffel; ohne
+	 * Eintrag gilt das häufigste Datum ihrer Paarungen (siehe
+	 * Format::haeufigstesDatum()), nicht das der zuerst angelegten.
+	 *
 	 * Paarungen mit zurückgezogenen Mannschaften bleiben sichtbar, aber mit
 	 * dem Merker "gestrichen". Wer in einer Runde in keiner Paarung steht, wird
 	 * als spielfrei geführt — das ergibt sich bei ungerader Mannschaftszahl.
@@ -301,12 +321,6 @@ class Auswertung
 		{
 			$r = (int) $paarung['runde'];
 			$runden[$r] ??= array('runde' => $r, 'datum' => '', 'paarungen' => array(), 'spielfrei' => array());
-
-			if ('' === $runden[$r]['datum'] && !empty($paarung['datum']))
-			{
-				$runden[$r]['datum'] = $paarung['datum'];
-			}
-
 			$ergebnis = $this->ergebnis($paarung);
 
 			$runden[$r]['paarungen'][] = array_merge($paarung, array
@@ -323,6 +337,11 @@ class Auswertung
 
 		foreach ($runden as $r => $runde)
 		{
+			// Rundentermin: der Eintrag der Staffel, sonst das häufigste Paarungsdatum;
+			// abweichende Paarungsdaten zeigt das Template je Zeile
+			$termin = $this->einstellungen['rundentermine'][$r - 1] ?? '';
+			$runden[$r]['datum'] = '' !== (string) $termin ? $termin : Format::haeufigstesDatum(array_column($runde['paarungen'], 'datum'));
+
 			$dabei = array();
 
 			foreach ($runde['paarungen'] as $paarung)
@@ -341,6 +360,50 @@ class Auswertung
 		}
 
 		return $runden;
+	}
+
+	/**
+	 * Bestimmt die Markierung einer Tabellenzeile.
+	 *
+	 * Ohne eingetragenen Ausgang zählen die Auf- und Abstiegsplätze der
+	 * Staffel: die ersten $aufsteiger und die letzten $absteiger Plätze unter
+	 * den Mannschaften mit Rang. Ein Ausgang an der Mannschaft überstimmt das —
+	 * so lässt sich abbilden, dass ein Dritter absteigt (Lizenzentzug, freiwilliger
+	 * Rückzug) oder ein Erster auf den Aufstieg verzichtet.
+	 *
+	 * @param int         $index      Position in der Tabelle, 0 = erster Platz
+	 * @param int         $mitRang    Zahl der Mannschaften mit Rang (ohne zurückgezogene)
+	 * @param int         $aufsteiger Zahl der Aufstiegsplätze der Staffel
+	 * @param int         $absteiger  Zahl der Abstiegsplätze der Staffel
+	 * @param string      $ausgang    Feld „Ausgang“ der Mannschaft, leer oder ein Schlüssel aus AUSGAENGE
+	 * @param bool        $hatRang    false für zurückgezogene Mannschaften: die bekommen nie eine Farbe
+	 *
+	 * @return array{farbe: string, ausgang: string} farbe „auf“, „ab“ oder leer;
+	 *                                               ausgang der gültige Ausgang oder leer
+	 */
+	public static function platzMarke(int $index, int $mitRang, int $aufsteiger, int $absteiger, string $ausgang = '', bool $hatRang = true): array
+	{
+		if (!$hatRang)
+		{
+			return array('farbe' => '', 'ausgang' => '');
+		}
+
+		if (isset(self::AUSGAENGE[$ausgang]))
+		{
+			return array('farbe' => self::AUSGAENGE[$ausgang], 'ausgang' => $ausgang);
+		}
+
+		if ($index < $aufsteiger)
+		{
+			return array('farbe' => 'auf', 'ausgang' => '');
+		}
+
+		if ($absteiger > 0 && $index >= $mitRang - $absteiger)
+		{
+			return array('farbe' => 'ab', 'ausgang' => '');
+		}
+
+		return array('farbe' => '', 'ausgang' => '');
 	}
 
 	/**

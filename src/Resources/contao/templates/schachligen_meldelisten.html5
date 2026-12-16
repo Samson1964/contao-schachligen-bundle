@@ -13,6 +13,7 @@ $t = $this->texte;
           <tr>
             <th class="sl-zahl">#</th>
             <th class="sl-titel"><?= $t['titel'] ?></th>
+            <?php if ($this->land): ?><th class="sl-land" title="<?= $t['foederation'] ?>"><?= $t['foederationKurz'] ?></th><?php endif; ?>
             <th class="sl-name"><?= $t['spieler'] ?></th>
             <?php foreach ($this->wertung as $spalte): ?><th class="sl-zahl"><?= Schachligen::wertungskopf($spalte, $t) ?></th><?php endforeach; ?>
           </tr>
@@ -22,6 +23,7 @@ $t = $this->texte;
             <tr>
               <td class="sl-zahl"><?= $s['rang'] ?></td>
               <td class="sl-titel"><?= $s['titel'] ?></td>
+              <?php if ($this->land): ?><td class="sl-land"><?= $s['land'] ?? '' ?></td><?php endif; ?>
               <td class="sl-name"><?= Schachligen::name($s) ?></td>
               <?= Schachligen::wertungszellen($s, $this->wertung, $t, true) ?>
             </tr>

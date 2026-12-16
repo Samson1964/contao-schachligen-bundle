@@ -41,6 +41,10 @@ $GLOBALS['TL_DCA']['tl_schachligen_paarung'] = array
 		(
 			array(Paarung::class, 'rundeVorschlagen'),
 		),
+		'onsubmit_callback'           => array
+		(
+			array(Paarung::class, 'warnungenZeigen'),
+		),
 		'sql' => array
 		(
 			'keys' => array
@@ -77,6 +81,14 @@ $GLOBALS['TL_DCA']['tl_schachligen_paarung'] = array
 				'class'               => 'header_new',
 				'icon'                => 'bundles/contaoschachligen/images/spielplan.svg',
 				'attributes'          => 'onclick="if(!confirm(\''.($GLOBALS['TL_LANG']['tl_schachligen_paarung']['spielplanFrage'] ?? null).'\'))return false;Backend.getScrollOffset()"',
+			),
+			// CSV-Import, siehe Backend\Import
+			'importPaarungen' => array
+			(
+				'href'                => 'key=importPaarungen',
+				'class'               => 'header_new',
+				'icon'                => 'bundles/contaoschachligen/images/import.svg',
+				'attributes'          => 'onclick="Backend.getScrollOffset()"',
 			),
 			'all' => array
 			(
@@ -178,6 +190,10 @@ $GLOBALS['TL_DCA']['tl_schachligen_paarung'] = array
 			'inputType'               => 'select',
 			'options_callback'        => array(Paarung::class, 'mannschaften'),
 			'eval'                    => array('mandatory'=>true, 'includeBlankOption'=>true, 'chosen'=>true, 'submitOnChange'=>true, 'tl_class'=>'w50 clr'),
+			'save_callback'           => array
+			(
+				array(Paarung::class, 'fehlerPruefen'),
+			),
 			'sql'                     => "int(10) unsigned NOT NULL default '0'"
 		),
 		'gast' => array
@@ -186,6 +202,10 @@ $GLOBALS['TL_DCA']['tl_schachligen_paarung'] = array
 			'inputType'               => 'select',
 			'options_callback'        => array(Paarung::class, 'mannschaften'),
 			'eval'                    => array('mandatory'=>true, 'includeBlankOption'=>true, 'chosen'=>true, 'submitOnChange'=>true, 'tl_class'=>'w50'),
+			'save_callback'           => array
+			(
+				array(Paarung::class, 'fehlerPruefen'),
+			),
 			'sql'                     => "int(10) unsigned NOT NULL default '0'"
 		),
 		'manuell' => array
@@ -231,6 +251,14 @@ $GLOBALS['TL_DCA']['tl_schachligen_paarung'] = array
 			'eval'                    => array('style'=>'height:60px', 'tl_class'=>'clr'),
 			'sql'                     => "text NULL"
 		),
+		// Partien der Paarung als PGN; die Zuordnung zu den Brettern rechnet Classes\Pgn
+		'pgn' => array
+		(
+			'exclude'                 => true,
+			'inputType'               => 'textarea',
+			'eval'                    => array('preserveTags'=>true, 'decodeEntities'=>true, 'class'=>'monospace', 'style'=>'height:240px', 'tl_class'=>'clr'),
+			'sql'                     => "mediumtext NULL"
+		),
 		'published' => array
 		(
 			'exclude'                 => true,
@@ -255,6 +283,10 @@ for ($i = 1; $i <= Baum::MAX_BRETTER; ++$i)
 		'inputType'               => 'select',
 		'options_callback'        => array(Paarung::class, 'heimSpieler'),
 		'eval'                    => array('includeBlankOption'=>true, 'chosen'=>true, 'tl_class'=>'w33 clr sl-brett'),
+		'save_callback'           => array
+		(
+			array(Paarung::class, 'fehlerPruefen'),
+		),
 		'sql'                     => "int(10) unsigned NOT NULL default '0'"
 	);
 
@@ -274,6 +306,10 @@ for ($i = 1; $i <= Baum::MAX_BRETTER; ++$i)
 		'inputType'               => 'select',
 		'options_callback'        => array(Paarung::class, 'gastSpieler'),
 		'eval'                    => array('includeBlankOption'=>true, 'chosen'=>true, 'tl_class'=>'w33 sl-brett'),
+		'save_callback'           => array
+		(
+			array(Paarung::class, 'fehlerPruefen'),
+		),
 		'sql'                     => "int(10) unsigned NOT NULL default '0'"
 	);
 }

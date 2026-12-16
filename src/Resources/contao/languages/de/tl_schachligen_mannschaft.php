@@ -19,6 +19,8 @@ $GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['kapitaenEmail'] = array('E-Mai
 $GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['kapitaenTelefon'] = array('Telefon', 'Telefonnummer des Mannschaftsführers (wird im Frontend nicht ausgegeben).');
 $GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['spiellokal'] = array('Spiellokal', 'Anschrift des Spiellokals; erscheint bei der Meldeliste.');
 $GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['zurueckgezogen'] = array('Zurückgezogen', 'Die Mannschaft hat zurückgezogen: Alle ihre Kämpfe werden gestrichen, sie steht ohne Rang am Tabellenende.');
+$GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['ausgang'] = array('Ausgang der Saison', 'Überstimmt die Auf- und Abstiegsplätze der Staffel für diese Mannschaft, etwa wenn ein Dritter absteigt oder ein Erster auf den Aufstieg verzichtet. Leer: Es zählt der Tabellenplatz.');
+$GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['ausgaenge'] = array('auf' => 'Aufsteiger', 'ab' => 'Absteiger', 'verzicht' => 'Verzicht auf Aufstieg', 'rueckzug' => 'Rückzug nach der Saison');
 $GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['hinweis'] = array('Hinweis', 'Freier Text zur Mannschaft; erscheint bei der Meldeliste.');
 $GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['published'] = array('Veröffentlicht', 'Nur veröffentlichte Mannschaften erscheinen im Frontend.');
 
@@ -38,3 +40,5 @@ $GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['cut'] = array('Verschieben', '
 $GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['delete'] = array('Löschen', 'Mannschaft ID %s löschen');
 $GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['toggle'] = array('Veröffentlichen', 'Mannschaft ID %s veröffentlichen/verstecken');
 $GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['show'] = array('Details', 'Details der Mannschaft ID %s anzeigen');
+
+$GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['importMeldeliste'] = array('Meldelisten importieren', 'Spieler aller Mannschaften aus einer CSV-Datei übernehmen');

@@ -88,4 +88,51 @@ class FormatTest extends TestCase
 		$this->assertSame('', Format::saisonZusatz('Schachbundesliga 2025/26', '2025/26'));
 		$this->assertSame('', Format::saisonZusatz('Pokal', ''));
 	}
+
+	/**
+	 * Akademische Titel werden vom Vornamen getrennt, andere Vornamen bleiben.
+	 */
+	public function testAkadTitelTrennen(): void
+	{
+		$this->assertSame(array('akadTitel' => 'Prof. Dr.', 'vorname' => 'Christian'), Format::akadTitelTrennen('Prof. Dr. Christian'));
+		$this->assertSame(array('akadTitel' => 'Dr.', 'vorname' => 'Hans-Peter'), Format::akadTitelTrennen('Dr.  Hans-Peter'));
+		$this->assertSame(array('akadTitel' => 'Dr.-Ing.', 'vorname' => 'Ute'), Format::akadTitelTrennen('Dr.-Ing. Ute'));
+		$this->assertSame(array('akadTitel' => 'Dr. med.', 'vorname' => 'Anna'), Format::akadTitelTrennen('Dr. med. Anna'));
+		$this->assertSame(array('akadTitel' => 'Dr. Dr.', 'vorname' => 'Karl'), Format::akadTitelTrennen('Dr. Dr. Karl'));
+		$this->assertSame(array('akadTitel' => '', 'vorname' => 'Drago'), Format::akadTitelTrennen('Drago'));
+		$this->assertSame(array('akadTitel' => '', 'vorname' => 'Profi'), Format::akadTitelTrennen('Profi'));
+		$this->assertSame(array('akadTitel' => 'Dr.', 'vorname' => ''), Format::akadTitelTrennen('Dr.'));
+	}
+
+	/**
+	 * Im Backend steht der Nachname vorn, der akademische Titel beim Vornamen.
+	 */
+	public function testSpielerBackend(): void
+	{
+		$this->assertSame('IM Mann, Prof. Dr. Christian', Format::spielerBackend(array('titel' => 'IM', 'akadTitel' => 'Prof. Dr.', 'nachname' => 'Mann', 'vorname' => 'Christian')));
+		$this->assertSame('Müller, Hans', Format::spielerBackend(array('titel' => '', 'nachname' => 'Müller', 'vorname' => 'Hans')));
+		$this->assertSame('GM Carlsen', Format::spielerBackend(array('titel' => 'GM', 'nachname' => 'Carlsen', 'vorname' => '')));
+	}
+
+	/**
+	 * Rundentermine: je Zeile ein Datum, unlesbare Zeilen halten den Platz.
+	 */
+	public function testRundentermine(): void
+	{
+		$this->assertSame(array(), Format::rundentermine("  \n "));
+		$termine = Format::rundentermine("5.10.2025\nverlegt\n16.11.2025");
+		$this->assertSame(mktime(0, 0, 0, 10, 5, 2025), $termine[0]);
+		$this->assertSame('', $termine[1]);
+		$this->assertSame(mktime(0, 0, 0, 11, 16, 2025), $termine[2]);
+	}
+
+	/**
+	 * Das häufigste Datum gewinnt, bei Gleichstand das frühere.
+	 */
+	public function testHaeufigstesDatum(): void
+	{
+		$this->assertSame('', Format::haeufigstesDatum(array('', 0)));
+		$this->assertSame(200, Format::haeufigstesDatum(array(300, 200, 200, '', 100)));
+		$this->assertSame(100, Format::haeufigstesDatum(array(300, 100, 300, 100)));
+	}
 }

@@ -184,4 +184,119 @@ class Format
 
 		return false !== mb_stripos($titel, $saison, 0, 'UTF-8');
 	}
+	/**
+	 * Trennt akademische Titel vom Anfang eines Vornamens ab.
+	 *
+	 * Vor Version 0.4 gab es kein Feld für „Dr.“ oder „Prof. Dr.“; beim Erfassen
+	 * landete der Titel deshalb im Vornamen („Prof. Dr. Christian“). Erkannt
+	 * werden beliebige Folgen aus „Prof.“, „Dr.“ samt Zusätzen wie „Dr.-Ing.“,
+	 * „Dr. med.“ oder „Dr. h. c.“ am Anfang. Was danach kommt, bleibt Vorname.
+	 *
+	 * @param string $vorname Der Vorname, wie er gespeichert ist
+	 *
+	 * @return array{akadTitel: string, vorname: string} Titel (leer, wenn keiner
+	 *                                                   gefunden wurde) und der
+	 *                                                   bereinigte Vorname
+	 */
+	public static function akadTitelTrennen(string $vorname): array
+	{
+		$muster = '/^((?:(?:Prof\.|Dr\.(?:-[A-Za-zÄÖÜäöü]+\.)?(?:\s+(?:med|rer|nat|phil|jur|oec|pol|h|c|habil|sc|paed|theol|dent|vet)\.)*)\s*)+)(.*)$/u';
+
+		if (!preg_match($muster, trim($vorname), $teile))
+		{
+			return array('akadTitel' => '', 'vorname' => trim($vorname));
+		}
+
+		return array('akadTitel' => trim((string) preg_replace('/\s+/u', ' ', $teile[1])), 'vorname' => trim($teile[2]));
+	}
+
+	/**
+	 * Schreibt einen Spieler für Listen im Backend: Nachname zuerst.
+	 *
+	 * Reihenfolge FIDE-Titel, Nachname, akademischer Titel, Vorname, also
+	 * „IM Mann, Prof. Dr. Christian“. So bleibt die Liste nach Nachnamen lesbar.
+	 *
+	 * @param array<string, mixed> $spieler Datensatz mit titel, akadTitel, nachname, vorname;
+	 *                                      fehlende Schlüssel gelten als leer
+	 *
+	 * @return string Der Name, ohne HTML
+	 */
+	public static function spielerBackend(array $spieler): string
+	{
+		$vorname = trim(($spieler['akadTitel'] ?? '').' '.($spieler['vorname'] ?? ''));
+		$titel = (string) ($spieler['titel'] ?? '');
+
+		return trim(('' !== $titel ? $titel.' ' : '').($spieler['nachname'] ?? '').('' !== $vorname ? ', '.$vorname : ''));
+	}
+
+	/**
+	 * Liest die Rundentermine aus dem Textfeld einer Staffel.
+	 *
+	 * Erwartet je Zeile ein Datum im Format TT.MM.JJJJ (auch mit
+	 * einstelligem Tag oder Monat). Leere oder unlesbare Zeilen ergeben einen
+	 * leeren Eintrag, damit die Zählung der Runden nicht verrutscht.
+	 *
+	 * @param string $text Inhalt des Feldes rundentermine
+	 *
+	 * @return array<int, int|string> Index 0 = Runde 1; Zeitstempel (Mitternacht,
+	 *                                Zeitzone des Servers) oder Leerstring
+	 */
+	public static function rundentermine(string $text): array
+	{
+		if ('' === trim($text))
+		{
+			return array();
+		}
+
+		$termine = array();
+
+		foreach (preg_split('/\R/', trim($text)) ?: array() as $zeile)
+		{
+			if (preg_match('/^\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/', $zeile, $treffer))
+			{
+				$termine[] = (int) mktime(0, 0, 0, (int) $treffer[2], (int) $treffer[1], (int) $treffer[3]);
+			}
+			else
+			{
+				$termine[] = '';
+			}
+		}
+
+		return $termine;
+	}
+
+	/**
+	 * Bestimmt das häufigste Datum unter mehreren Paarungen einer Runde.
+	 *
+	 * Ersatz für den Rundentermin, wenn die Staffel keinen kennt. Das erste
+	 * angelegte Datum taugt dafür nicht: In der 2. Bundesliga Nord lagen die
+	 * Kämpfe der 3. Runde 2025/26 zwischen November und Februar, und die
+	 * zuerst angelegte Paarung war die verlegte. Bei Gleichstand gewinnt das
+	 * frühere Datum.
+	 *
+	 * @param array<int, int|string> $daten Zeitstempel der Paarungen; leere Werte zählen nicht
+	 *
+	 * @return int|string Der Zeitstempel, oder Leerstring ohne jedes Datum
+	 */
+	public static function haeufigstesDatum(array $daten)
+	{
+		$anzahl = array();
+
+		foreach ($daten as $datum)
+		{
+			if ('' !== (string) $datum && (int) $datum !== 0)
+			{
+				$anzahl[(int) $datum] = ($anzahl[(int) $datum] ?? 0) + 1;
+			}
+		}
+
+		if (array() === $anzahl)
+		{
+			return '';
+		}
+
+		ksort($anzahl);
+
+		return (int) array_search(max($anzahl), $anzahl, true);
+	}
 }

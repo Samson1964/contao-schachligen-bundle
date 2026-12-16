@@ -21,7 +21,7 @@ use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
  */
 $GLOBALS['TL_DCA']['tl_module']['palettes']['schachligen_wettbewerb'] =
 	'{title_legend},name,headline,type;'
-	.'{schachligen_legend},schachligen_wettbewerbe,schachligen_auswahl,schachligen_alleLigen,schachligen_ausgaben,schachligen_offen,schachligen_wertung;'
+	.'{schachligen_legend},schachligen_wettbewerbe,schachligen_auswahl,schachligen_alleLigen,schachligen_ausgaben,schachligen_offen,schachligen_wertung,schachligen_land;'
 	.'{template_legend:hide},customTpl;'
 	.'{protected_legend:hide},protected;'
 	.'{expert_legend:hide},'.(isset($GLOBALS['TL_DCA']['tl_module']['fields']['guests']) ? 'guests,' : '').'cssID';
@@ -85,4 +85,12 @@ $GLOBALS['TL_DCA']['tl_module']['fields']['schachligen_wertung'] = array
 	'reference'               => &$GLOBALS['TL_LANG']['tl_module']['schachligen_wertungsliste'],
 	'eval'                    => array('tl_class'=>'w50 clr'),
 	'sql'                     => "varchar(8) NOT NULL default ''"
+);
+
+$GLOBALS['TL_DCA']['tl_module']['fields']['schachligen_land'] = array
+(
+	'exclude'                 => true,
+	'inputType'               => 'checkbox',
+	'eval'                    => array('tl_class'=>'w50 m12'),
+	'sql'                     => "char(1) NOT NULL default ''"
 );

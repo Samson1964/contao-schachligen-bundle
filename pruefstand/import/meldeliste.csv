@@ -1,0 +1,13 @@
+Mannschaft;Rang;Titel;Akad. Titel;Nachname;Vorname;DWZ;Index;Elo;FIDE-ID;ZPS;Land;Bemerkung
+SK Probe 1;101;IM;;Mann;Prof. Dr. Christian;2410;87;2430;4611016;12345-001;GER;x
+SK Probe 1;102;;;Müller;Jörg;2105;55;;;;ger;
+SK Probe 1;103;;;Schulz;Anna;1980;;;;;;
+SK Probe 1;104;;;Weber;Tim;1850;;;;;;
+SK Probe 2;201;;;Krüger;Lena;1700;;;;;;
+SK Probe 2;202;;;Lange;Paul;1650;;;;;;
+SC Probe 1;101;WGM;;Novak;Eva;2300;;2310;;;CZE;
+SC Probe 1;102;;;Fischer;Ole;2000;;;;;;
+SC Probe 1;103;;;Becker;Max;1900;;;;;;
+SC Probe 1;104;;;Hoffmann;Ina;1800;;;;;;
+SC Probe 1;104;;;Doppelt;Dora;;;;;;;
+SC Probe 1;105;NM;;Falsch;Fritz;19x0;;;;;DE;

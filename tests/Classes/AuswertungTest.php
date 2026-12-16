@@ -149,6 +149,49 @@ class AuswertungTest extends TestCase
 	}
 
 	/**
+	 * Auf- und Abstiegsplätze, überstimmt vom Ausgang der Mannschaft.
+	 */
+	public function testPlatzMarke(): void
+	{
+		// 10 Mannschaften mit Rang, 2 Auf-, 2 Abstiegsplätze
+		$this->assertSame(array('farbe' => 'auf', 'ausgang' => ''), Auswertung::platzMarke(1, 10, 2, 2));
+		$this->assertSame(array('farbe' => '', 'ausgang' => ''), Auswertung::platzMarke(2, 10, 2, 2));
+		$this->assertSame(array('farbe' => 'ab', 'ausgang' => ''), Auswertung::platzMarke(8, 10, 2, 2));
+		$this->assertSame(array('farbe' => '', 'ausgang' => ''), Auswertung::platzMarke(9, 10, 2, 0));
+
+		// Der Dritte steigt ab, der Erste verzichtet, der Zehnte zieht zurück
+		$this->assertSame(array('farbe' => 'ab', 'ausgang' => 'ab'), Auswertung::platzMarke(2, 10, 2, 2, 'ab'));
+		$this->assertSame(array('farbe' => '', 'ausgang' => 'verzicht'), Auswertung::platzMarke(0, 10, 2, 2, 'verzicht'));
+		$this->assertSame(array('farbe' => 'ab', 'ausgang' => 'rueckzug'), Auswertung::platzMarke(9, 10, 2, 2, 'rueckzug'));
+
+		// Unbekannter Ausgang zählt nicht, zurückgezogene Mannschaften bleiben ohne Farbe
+		$this->assertSame(array('farbe' => 'auf', 'ausgang' => ''), Auswertung::platzMarke(0, 10, 2, 2, 'quatsch'));
+		$this->assertSame(array('farbe' => '', 'ausgang' => ''), Auswertung::platzMarke(10, 10, 2, 2, 'ab', false));
+	}
+
+	/**
+	 * Rundentermin aus der Staffel, sonst das häufigste Paarungsdatum.
+	 */
+	public function testRundentermin(): void
+	{
+		$paarungen = $this->paarungen();
+		$paarungen[0]['datum'] = 900;  // zuerst angelegt, aber verlegt
+		$paarungen[1]['datum'] = 500;
+		$paarungen[2]['datum'] = 700;
+		$paarungen[3]['datum'] = 700;
+
+		$runden = (new Auswertung($this->mannschaften(), $paarungen))->runden();
+		$this->assertSame(500, $runden[1]['datum']);
+		$this->assertSame(700, $runden[2]['datum']);
+		$this->assertSame('', $runden[3]['datum']);
+
+		$runden = (new Auswertung($this->mannschaften(), $paarungen, array('rundentermine' => array(400, '', 800))))->runden();
+		$this->assertSame(400, $runden[1]['datum']);
+		$this->assertSame(700, $runden[2]['datum']);
+		$this->assertSame(800, $runden[3]['datum']);
+	}
+
+	/**
 	 * Spielerbilanzen: gemeldete Spieler, Ersatzspieler, kampflose Partien.
 	 */
 	public function testSpielerbilanzen(): void

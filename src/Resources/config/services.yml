@@ -1,11 +1,17 @@
 # Dienstbeschreibung der Schachligen
 #
-# Das Bundle kommt ohne eigene Dienste aus: Das Frontend-Modul läuft als
-# klassische Module-Klasse über $GLOBALS['FE_MOD'], die DCA-Rückrufe über die
-# Klassennamen in den DCA-Dateien. Die Rückrufklassen haben einen öffentlichen
-# Konstruktor ohne Parameter, System::importStatic() erzeugt sie mit "new".
+# Das Frontend-Modul läuft als klassische Module-Klasse über $GLOBALS['FE_MOD'],
+# die DCA-Rückrufe über die Klassennamen in den DCA-Dateien. Die
+# Rückrufklassen haben einen öffentlichen Konstruktor ohne Parameter,
+# System::importStatic() erzeugt sie mit "new".
+#
+# Als Dienste registriert sind nur die Migrationen: Contao findet sie über
+# das Merkmal contao.migration, das autoconfigure für MigrationInterface setzt.
 services:
     _defaults:
         autowire: true
         autoconfigure: true
         public: false
+
+    Schachbulle\ContaoSchachligenBundle\Migration\:
+        resource: '../../Migration'

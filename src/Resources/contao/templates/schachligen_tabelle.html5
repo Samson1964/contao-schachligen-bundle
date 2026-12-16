@@ -1,4 +1,5 @@
 <?php
+use Schachbulle\ContaoSchachligenBundle\Classes\Auswertung;
 use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
 
 $t = $this->texte;
@@ -22,22 +23,29 @@ $aktive = count(array_filter($this->zeilen, static fn ($z) => null !== $z['rang'
   <tbody>
     <?php foreach ($this->zeilen as $i => $z): ?>
       <?php
+        // Auf-/Abstiegsplätze der Staffel, überstimmt vom Ausgang der Mannschaft
+        $marke = Auswertung::platzMarke($i, $aktive, (int) $this->aufsteiger, (int) $this->absteiger, $this->ausgaenge[$z['id']] ?? '', null !== $z['rang']);
         $klasse = array();
         $titel = '';
 
         if (null === $z['rang']) {
             $klasse[] = 'sl-raus';
-        } elseif ($i < $this->aufsteiger) {
-            $klasse[] = 'sl-auf';
+        } elseif ('' !== $marke['ausgang']) {
+            $klasse[] = 'sl-ausgang-'.$marke['ausgang'];
+            $titel = $t['ausgaenge'][$marke['ausgang']] ?? '';
+        } elseif ('auf' === $marke['farbe']) {
             $titel = $t['aufsteiger'];
-        } elseif ($i >= $aktive - $this->absteiger) {
-            $klasse[] = 'sl-ab';
+        } elseif ('ab' === $marke['farbe']) {
             $titel = $t['absteiger'];
+        }
+
+        if ('' !== $marke['farbe']) {
+            $klasse[] = 'sl-'.$marke['farbe'];
         }
       ?>
       <tr<?php if ($klasse): ?> class="<?= implode(' ', $klasse) ?>"<?php endif; ?><?php if ($titel): ?> title="<?= $titel ?>"<?php endif; ?>>
         <td class="sl-rang"><?= null === $z['rang'] ? '–' : $z['rang'].'.' ?></td>
-        <td class="sl-name"><?= Schachligen::verweis((string) $z['title'], $this->mannschaftUrl[$z['id']] ?? null) ?><?php if ($z['zurueckgezogen']): ?> <span class="sl-zusatz">(<?= $t['zurueckgezogen'] ?>)</span><?php endif; ?></td>
+        <td class="sl-name"><?= Schachligen::verweis((string) $z['title'], $this->mannschaftUrl[$z['id']] ?? null) ?><?php if ($z['zurueckgezogen']): ?> <span class="sl-zusatz">(<?= $t['zurueckgezogen'] ?>)</span><?php elseif ('' !== $marke['ausgang']): ?> <span class="sl-zusatz">(<?= $t['ausgaenge'][$marke['ausgang']] ?? '' ?>)</span><?php endif; ?></td>
         <td class="sl-zahl"><?= $z['spiele'] ?></td>
         <td class="sl-zahl"><?= $z['siege'] ?></td>
         <td class="sl-zahl"><?= $z['remis'] ?></td>

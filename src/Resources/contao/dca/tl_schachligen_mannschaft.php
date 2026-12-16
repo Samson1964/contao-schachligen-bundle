@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 use Contao\DataContainer;
 use Contao\DC_Table;
+use Schachbulle\ContaoSchachligenBundle\Classes\Auswertung;
 use Schachbulle\ContaoSchachligenBundle\Dca\Mannschaft;
 
 /*
@@ -63,6 +64,14 @@ $GLOBALS['TL_DCA']['tl_schachligen_mannschaft'] = array
 		),
 		'global_operations' => array
 		(
+			// CSV-Import der Meldelisten, siehe Backend\Import
+			'importMeldeliste' => array
+			(
+				'href'                => 'key=importMeldeliste',
+				'class'               => 'header_new',
+				'icon'                => 'bundles/contaoschachligen/images/import.svg',
+				'attributes'          => 'onclick="Backend.getScrollOffset()"',
+			),
 			'all' => array
 			(
 				'href'                => 'act=select',
@@ -121,7 +130,7 @@ $GLOBALS['TL_DCA']['tl_schachligen_mannschaft'] = array
 	// Paletten
 	'palettes' => array
 	(
-		'default'                     => '{title_legend},title,alias,losnummer;{verein_legend},verein,nummer;{kontakt_legend},kapitaen,kapitaenEmail,kapitaenTelefon,spiellokal;{status_legend:hide},zurueckgezogen,hinweis;{publish_legend},published',
+		'default'                     => '{title_legend},title,alias,losnummer;{verein_legend},verein,nummer;{kontakt_legend},kapitaen,kapitaenEmail,kapitaenTelefon,spiellokal;{status_legend:hide},zurueckgezogen,ausgang,hinweis;{publish_legend},published',
 	),
 
 	// Felder
@@ -219,6 +228,16 @@ $GLOBALS['TL_DCA']['tl_schachligen_mannschaft'] = array
 			'inputType'               => 'checkbox',
 			'eval'                    => array('tl_class'=>'w50'),
 			'sql'                     => "char(1) NOT NULL default ''"
+		),
+		'ausgang' => array
+		(
+			'exclude'                 => true,
+			'filter'                  => true,
+			'inputType'               => 'select',
+			'options'                 => array_keys(Auswertung::AUSGAENGE),
+			'reference'               => &$GLOBALS['TL_LANG']['tl_schachligen_mannschaft']['ausgaenge'],
+			'eval'                    => array('includeBlankOption'=>true, 'tl_class'=>'w50'),
+			'sql'                     => "varchar(16) NOT NULL default ''"
 		),
 		'hinweis' => array
 		(

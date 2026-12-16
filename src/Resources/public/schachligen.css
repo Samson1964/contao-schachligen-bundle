@@ -103,6 +103,19 @@
 	opacity: .75;
 }
 
+/* Föderation hinter dem Namen bzw. in eigener Spalte */
+.mod_schachligen_wettbewerb .sl-land {
+	font-size: .85em;
+	opacity: .7;
+}
+
+/* Verweis auf die Partien einer Paarung (PGN) */
+.mod_schachligen_wettbewerb .sl-pgn {
+	font-size: .8em;
+	font-weight: normal;
+	margin-left: .4em;
+}
+
 .mod_schachligen_wettbewerb .sl-liga {
 	margin-bottom: 2em;
 	scroll-margin-top: 1em;

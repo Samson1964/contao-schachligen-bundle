@@ -1,0 +1,62 @@
+<?php
+/*
+ * CSV-Import von Meldelisten bzw. Paarungen (&key=importMeldeliste,
+ * &key=importPaarungen), siehe Backend\Import.
+ *
+ * $this->art ist "meldeliste" oder "paarungen"; nach dem Absenden stehen in
+ * $this->meldungen (art, zeile, text) und $this->zahlen (neu, aktualisiert,
+ * uebersprungen) das Ergebnis, $this->probe sagt, ob nur geprüft wurde.
+ */
+$s = $this->sprache;
+$farben = array('fehler' => 'tl_error', 'warnung' => 'tl_info', 'info' => 'tl_info');
+?>
+<div id="tl_buttons">
+  <a href="<?= $this->zurueck ?>" class="header_back" title="<?= $GLOBALS['TL_LANG']['MSC']['backBTTitle'] ?? '' ?>"><?= $GLOBALS['TL_LANG']['MSC']['backBT'] ?? 'Zurück' ?></a>
+</div>
+
+<?php if ('' === $this->staffel): ?>
+  <div class="tl_listing_container" style="padding:0 15px 15px">
+    <p class="tl_info"><?= $s['keineStaffel'] ?? '' ?></p>
+  </div>
+<?php else: ?>
+  <?php /* Contao 5 schickt Formulare per Turbo und verlangt dann eine Weiterleitung; die Ergebnisseite kommt aber direkt */ ?>
+  <form action="<?= $this->aktion ?>" class="tl_form" method="post" enctype="multipart/form-data" data-turbo="false">
+    <div class="tl_formbody_edit">
+      <input type="hidden" name="FORM_SUBMIT" value="<?= $this->formular ?>">
+      <input type="hidden" name="REQUEST_TOKEN" value="<?= $this->token ?>">
+
+      <fieldset class="tl_tbox nolegend">
+        <h2 style="margin:6px 0 8px"><?= sprintf($s['titel'][$this->art] ?? '%s', $this->staffel) ?></h2>
+        <div class="tl_help tl_tip" style="margin:0 0 12px;line-height:1.5"><?= $s['hilfe'][$this->art] ?? '' ?></div>
+
+        <div class="widget">
+          <h3><label for="ctrl_datei"><?= $s['datei'] ?? 'Datei' ?></label></h3>
+          <div><input type="file" name="datei" id="ctrl_datei" accept=".csv,.txt,text/csv,text/plain"></div>
+          <p class="tl_help tl_tip"><?= $s['dateiHilfe'] ?? '' ?></p>
+        </div>
+
+        <div class="widget">
+          <h3><label for="ctrl_csv"><?= $s['text'] ?? 'Text' ?></label></h3>
+          <div><textarea name="csv" id="ctrl_csv" class="tl_textarea monospace" rows="12" cols="80" style="width:100%;font-family:monospace"><?= $this->text ?></textarea></div>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="tl_formbody_submit">
+      <div class="tl_submit_container">
+        <button type="submit" name="aktion" value="pruefen" class="tl_submit"><?= $s['pruefen'] ?? 'Prüfen' ?></button>
+        <button type="submit" name="aktion" value="importieren" class="tl_submit"><?= $s['importieren'] ?? 'Importieren' ?></button>
+      </div>
+    </div>
+  </form>
+
+  <?php if ($this->gelaufen): ?>
+    <div class="tl_listing_container" style="padding:0 15px 15px">
+      <h2 style="margin:12px 0 6px"><?= $this->probe ? ($s['ergebnisProbe'] ?? '') : ($s['ergebnisImport'] ?? '') ?></h2>
+      <p class="<?= $this->probe ? 'tl_info' : 'tl_confirm' ?>"><?= sprintf($s[$this->probe ? 'zahlenProbe' : 'zahlenImport'] ?? '%d / %d / %d', $this->zahlen['neu'], $this->zahlen['aktualisiert'], $this->zahlen['uebersprungen']) ?></p>
+      <?php foreach ($this->meldungen as $m): ?>
+        <p class="<?= $farben[$m['art']] ?? 'tl_info' ?>"><?php if ($m['zeile'] > 0): ?><?= sprintf($s['zeile'] ?? 'Zeile %d', $m['zeile']) ?>: <?php endif; ?><?php if ('warnung' === $m['art']): ?><?= $s['warnung'] ?? '' ?> <?php endif; ?><?= $m['text'] ?></p>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
+<?php endif; ?>

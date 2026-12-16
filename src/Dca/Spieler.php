@@ -13,6 +13,7 @@ namespace Schachbulle\ContaoSchachligenBundle\Dca;
 
 use Contao\Database;
 use Contao\DataContainer;
+use Schachbulle\ContaoSchachligenBundle\Classes\Format;
 
 /**
  * Rückrufe für die Meldelisten (tl_schachligen_spieler).
@@ -48,11 +49,11 @@ class Spieler
 	 * @param string              $label Die vorformatierte Beschriftung
 	 * @param mixed               ...$weitere Weitere Argumente, ungenutzt
 	 *
-	 * @return string HTML der Beschriftung, z. B. "3  FM Müller, Hans (DWZ 2105, Elo 2150)"
+	 * @return string HTML der Beschriftung, z. B. "3  FM Müller, Dr. Hans GER (DWZ 2105, Elo 2150)"
 	 */
 	public function beschriftung(array $row, string $label = '', ...$weitere): string
 	{
-		$name = trim(($row['titel'] ? $row['titel'].' ' : '').$row['nachname'].('' !== (string) $row['vorname'] ? ', '.$row['vorname'] : ''));
+		$name = Format::spielerBackend($row).('' !== (string) ($row['land'] ?? '') ? ' <span style="color:#999">'.$row['land'].'</span>' : '');
 		$zahlen = array();
 
 		if ((int) $row['dwz'] > 0)
@@ -71,5 +72,21 @@ class Spieler
 			$name,
 			array() !== $zahlen ? ' <span style="color:#999">('.implode(', ', $zahlen).')</span>' : ''
 		);
+	}
+	/**
+	 * Schreibt die Föderation in Großbuchstaben.
+	 *
+	 * FIDE-Kürzel stehen immer groß („GER“); wer „ger“ tippt, soll nicht
+	 * zweierlei Schreibweisen in der Datenbank hinterlassen, nach denen der
+	 * Filter der Liste getrennt gruppiert.
+	 *
+	 * @param mixed         $value Die Eingabe
+	 * @param DataContainer $dc    Der Data Container, ungenutzt
+	 *
+	 * @return string Das Kürzel in Großbuchstaben, leer bleibt leer
+	 */
+	public function landGross($value, DataContainer $dc): string
+	{
+		return strtoupper(trim((string) $value));
 	}
 }

@@ -332,6 +332,7 @@ class Datenlader
 			'manuellGast'  => $manuell ? (float) $zeile['manuellGast'] : null,
 			'manuellGrund' => (string) ($zeile['manuellGrund'] ?? ''),
 			'bemerkung'    => (string) ($zeile['bemerkung'] ?? ''),
+			'pgn'          => (string) ($zeile['pgn'] ?? ''),
 		);
 	}
 
@@ -351,6 +352,7 @@ class Datenlader
 			'mpRemis'      => (int) ($liga['mpRemis'] ?? 1),
 			'mpNiederlage' => (int) ($liga['mpNiederlage'] ?? 0),
 			'feinwertung'  => StringUtil::deserialize($liga['feinwertung'] ?? '', true),
+			'rundentermine' => Format::rundentermine((string) ($liga['rundentermine'] ?? '')),
 		);
 	}
 }

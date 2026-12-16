@@ -15,9 +15,12 @@ use Contao\Database;
 use Contao\DataContainer;
 use Contao\Date;
 use Contao\Input;
+use Contao\Message;
 use Schachbulle\ContaoSchachligenBundle\Classes\Auswertung;
 use Schachbulle\ContaoSchachligenBundle\Classes\Datenlader;
 use Schachbulle\ContaoSchachligenBundle\Classes\Format;
+use Schachbulle\ContaoSchachligenBundle\Classes\Pgn;
+use Schachbulle\ContaoSchachligenBundle\Classes\Pruefung;
 
 /**
  * Rückrufe für die Paarungen (tl_schachligen_paarung).
@@ -35,6 +38,15 @@ class Paarung
 	private static array $spielerlisten = array();
 
 	/**
+	 * Fehler der Prüfung je Paarung für die Dauer eines Aufrufs.
+	 *
+	 * Die Prüfung hängt an bis zu 26 Feldern; gerechnet wird nur beim ersten.
+	 *
+	 * @var array<int, array<int, array<string, mixed>>>
+	 */
+	private static array $fehler = array();
+
+	/**
 	 * Baut die Palette mit der gewünschten Zahl von Brettern.
 	 *
 	 * @param int $bretter Zahl der Bretter, 1 bis Baum::MAX_BRETTER
@@ -50,7 +62,7 @@ class Paarung
 			$felder[] = 'heimSpieler'.$i.',ergebnis'.$i.',gastSpieler'.$i;
 		}
 
-		return '{paarung_legend},runde,datum,uhrzeit,heim,gast;{bretter_legend},'.implode(',', $felder).';{wertung_legend:hide},manuell;{bemerkung_legend:hide},bemerkung;{publish_legend},published';
+		return '{paarung_legend},runde,datum,uhrzeit,heim,gast;{bretter_legend},'.implode(',', $felder).';{wertung_legend:hide},manuell;{bemerkung_legend:hide},bemerkung;{pgn_legend:hide},pgn;{publish_legend},published';
 	}
 
 	/**
@@ -235,6 +247,259 @@ class Paarung
 	}
 
 	/**
+	 * Prüft beim Speichern, ob das Feld an einem Fehler beteiligt ist.
+	 *
+	 * Hängt als save_callback an Heim, Gast und allen Spielerfeldern. Die
+	 * Regeln (Classes\Pruefung::fehler()) laufen einmal je Paarung und Aufruf
+	 * über die gesendeten Werte; jedes Feld wirft dann nur die Meldungen, die
+	 * zu ihm gehören. Contao zeigt sie am Feld und speichert die Paarung nicht.
+	 *
+	 * @param mixed         $value Der gesendete Wert, wird unverändert zurückgegeben
+	 * @param DataContainer $dc    Der Data Container mit ID und aktuellem Feld
+	 *
+	 * @throws \RuntimeException Mit dem Text des ersten Fehlers an diesem Feld
+	 *
+	 * @return mixed Der Wert
+	 */
+	public function fehlerPruefen($value, DataContainer $dc)
+	{
+		$id = (int) $dc->id;
+
+		if ($id <= 0)
+		{
+			return $value;
+		}
+
+		if (!isset(self::$fehler[$id]))
+		{
+			$paarung = self::gesendetePaarung($dc);
+			self::$fehler[$id] = null === $paarung ? array() : Pruefung::fehler($paarung, self::kontext($paarung));
+		}
+
+		foreach (self::$fehler[$id] as $meldung)
+		{
+			if ($meldung['feld'] === $dc->field)
+			{
+				throw new \RuntimeException(self::meldungstext($meldung));
+			}
+		}
+
+		return $value;
+	}
+
+	/**
+	 * Zeigt nach dem Speichern Warnungen zur Paarung an.
+	 *
+	 * Warnungen (Classes\Pruefung::warnungen()) halten das Speichern nicht
+	 * auf, etwa ein Brett ohne Ergebnis in einem schon gespielten Kampf. Sie
+	 * erscheinen als Hinweis über der Maske bzw. der Liste, jeweils mit Runde
+	 * und Begegnung, damit sie auch beim Bearbeiten mehrerer Paarungen
+	 * zuzuordnen sind.
+	 *
+	 * Hinterlegte Partien werden gezählt: Gibt es mehr als Bretter, bleiben
+	 * die überzähligen ohne Brett und sind im Frontend nur über „alle Partien“
+	 * zu bekommen.
+	 *
+	 * Seiteneffekt: Message::addInfo() in der Sitzung.
+	 *
+	 * @param DataContainer|null $dc Der Data Container mit der ID der Paarung
+	 */
+	public function warnungenZeigen(?DataContainer $dc = null): void
+	{
+		if (null === $dc || (int) $dc->id <= 0)
+		{
+			return;
+		}
+
+		$zeile = Database::getInstance()->prepare('SELECT * FROM tl_schachligen_paarung WHERE id=?')->execute((int) $dc->id);
+
+		if (!$zeile->numRows)
+		{
+			return;
+		}
+
+		$paarung = self::paarungAusDatensatz($zeile->row());
+		$kontext = self::kontext($paarung);
+		$kopf = sprintf(
+			'%s %d, %s – %s: ',
+			$GLOBALS['TL_LANG']['tl_schachligen_paarung']['runde'][0] ?? 'Runde',
+			(int) $paarung['runde'],
+			$kontext['mannschaften'][(int) $paarung['heim']] ?? '?',
+			$kontext['mannschaften'][(int) $paarung['gast']] ?? '?'
+		);
+
+		foreach (Pruefung::warnungen($paarung, $kontext) as $meldung)
+		{
+			Message::addInfo($kopf.self::meldungstext($meldung));
+		}
+
+		// Mehr Partien als Bretter: die überzähligen erscheinen nirgends
+		$partien = \count(Pgn::partien((string) $zeile->pgn));
+
+		if ($partien > \count($paarung['bretter']))
+		{
+			Message::addInfo($kopf.sprintf($GLOBALS['TL_LANG']['tl_schachligen_paarung']['pruefung']['pgnZuViele'] ?? '%d / %d', $partien, \count($paarung['bretter'])));
+		}
+	}
+
+	/**
+	 * Setzt die Paarung aus Datenbank und gesendetem Formular zusammen.
+	 *
+	 * Grundlage ist der gespeicherte Datensatz; jedes Feld, das im Formular
+	 * gesendet wurde, ersetzt den gespeicherten Wert. Beim Bearbeiten mehrerer
+	 * Datensätze (act=editAll) tragen die Felder die ID als Anhang
+	 * („heim_12“).
+	 *
+	 * @param DataContainer $dc Der Data Container mit der ID der Paarung
+	 *
+	 * @return array<string, mixed>|null Die Paarung im Aufbau von Classes\Pruefung,
+	 *                                   oder null, wenn es den Datensatz nicht gibt
+	 */
+	private static function gesendetePaarung(DataContainer $dc): ?array
+	{
+		$id = (int) $dc->id;
+		$zeile = Database::getInstance()->prepare('SELECT * FROM tl_schachligen_paarung WHERE id=?')->execute($id);
+
+		if (!$zeile->numRows)
+		{
+			return null;
+		}
+
+		$werte = $zeile->row();
+		$anhang = 'editAll' === Input::get('act') ? '_'.$id : '';
+		$felder = array('runde', 'heim', 'gast');
+
+		for ($i = 1; $i <= Baum::MAX_BRETTER; ++$i)
+		{
+			array_push($felder, 'heimSpieler'.$i, 'ergebnis'.$i, 'gastSpieler'.$i);
+		}
+
+		foreach ($felder as $feld)
+		{
+			$gesendet = Input::post($feld.$anhang);
+
+			if (null !== $gesendet)
+			{
+				$werte[$feld] = $gesendet;
+			}
+		}
+
+		// Das Datum kommt formatiert („05.10.2025“); unlesbar bleibt das gespeicherte
+		$datum = Input::post('datum'.$anhang);
+
+		if (null !== $datum)
+		{
+			try
+			{
+				$werte['datum'] = '' === trim((string) $datum) ? '' : (new Date((string) $datum, Date::getNumericDateFormat()))->tstamp;
+			}
+			catch (\Exception $e)
+			{
+				// Ungültige Eingabe: Contao meldet sie am Feld selbst
+			}
+		}
+
+		return self::paarungAusDatensatz($werte);
+	}
+
+	/**
+	 * Wandelt einen Datensatz in den Aufbau von Classes\Pruefung um.
+	 *
+	 * Die Zahl der Bretter kommt aus der Staffel; Bretter jenseits davon
+	 * werden nicht geprüft, auch wenn alte Werte darin stehen.
+	 *
+	 * @param array<string, mixed> $zeile Datensatz aus tl_schachligen_paarung
+	 *
+	 * @return array<string, mixed> Die Paarung mit pid
+	 */
+	private static function paarungAusDatensatz(array $zeile): array
+	{
+		$bretter = (int) Database::getInstance()->prepare('SELECT bretter FROM tl_schachligen WHERE id=?')->execute((int) $zeile['pid'])->bretter;
+		$paarung = Datenlader::paarungAusZeile($zeile, max(1, min($bretter, Baum::MAX_BRETTER)));
+		$paarung['pid'] = (int) $zeile['pid'];
+
+		return $paarung;
+	}
+
+	/**
+	 * Lädt das Umfeld einer Paarung für die Prüfungen.
+	 *
+	 * Gelesen werden alle anderen Paarungen des Wettbewerbs (für Spieler, die
+	 * in derselben Runde in einer anderen Staffel aushelfen), die Namen der
+	 * Mannschaften und Spieler für die Meldungen und die Rangfolge der Spieler
+	 * (Mannschaftsnummer, Rangnummer) für die Brettreihenfolge.
+	 *
+	 * @param array<string, mixed> $paarung Die Paarung mit pid
+	 *
+	 * @return array<string, mixed> Der Kontext im Aufbau von Classes\Pruefung
+	 */
+	public static function kontext(array $paarung): array
+	{
+		$db = Database::getInstance();
+		$staffel = (int) $paarung['pid'];
+		$ligen = Datenlader::ligenDesWettbewerbs(Datenlader::wettbewerbVon($staffel));
+		$ligen = array_values(array_unique(array_merge(array($staffel), array_map('intval', $ligen))));
+		$liste = implode(',', $ligen);
+
+		$andere = array();
+		$zeilen = $db->prepare('SELECT * FROM tl_schachligen_paarung WHERE pid IN ('.$liste.') AND id!=?')->execute((int) $paarung['id'])->fetchAllAssoc();
+
+		foreach ($zeilen as $zeile)
+		{
+			$kampf = Datenlader::paarungAusZeile($zeile, Baum::MAX_BRETTER);
+			$kampf['pid'] = (int) $zeile['pid'];
+			$andere[] = $kampf;
+		}
+
+		$mannschaften = array();
+		$nummern = array();
+		$teams = $db->execute('SELECT id, title, nummer FROM tl_schachligen_mannschaft WHERE pid IN ('.$liste.')');
+
+		while ($teams->next())
+		{
+			$mannschaften[(int) $teams->id] = (string) $teams->title;
+			$nummern[(int) $teams->id] = (int) $teams->nummer;
+		}
+
+		$spieler = array();
+		$rangfolge = array();
+
+		if (array() !== $mannschaften)
+		{
+			$personen = $db->execute('SELECT id, pid, rang, titel, akadTitel, nachname, vorname FROM tl_schachligen_spieler WHERE pid IN ('.implode(',', array_keys($mannschaften)).')');
+
+			while ($personen->next())
+			{
+				$spieler[(int) $personen->id] = Format::spielerBackend($personen->row());
+				$rangfolge[(int) $personen->id] = array($nummern[(int) $personen->pid] ?? 0, (int) $personen->rang);
+			}
+		}
+
+		return array
+		(
+			'andere'       => $andere,
+			'doppelrunde'  => (bool) $db->prepare('SELECT doppelrunde FROM tl_schachligen WHERE id=?')->execute($staffel)->doppelrunde,
+			'mannschaften' => $mannschaften,
+			'spieler'      => $spieler,
+			'rangfolge'    => $rangfolge,
+		);
+	}
+
+	/**
+	 * Übersetzt eine Prüfmeldung in den Text der Sprachdatei.
+	 *
+	 * @param array{feld: string, text: string, werte: array<int, mixed>} $meldung Die Meldung
+	 *
+	 * @return string Der Text mit eingesetzten Werten; ohne Sprachtext der Schlüssel
+	 */
+	public static function meldungstext(array $meldung): string
+	{
+		$vorlage = $GLOBALS['TL_LANG']['tl_schachligen_paarung']['pruefung'][$meldung['text']] ?? $meldung['text'];
+
+		return vsprintf($vorlage, $meldung['werte']);
+	}
+
+	/**
 	 * Stellt die Spielerauswahl für eine Seite der Paarung zusammen.
 	 *
 	 * Zur Wahl stehen die gemeldeten Spieler der Mannschaft und dahinter die
@@ -318,12 +583,12 @@ class Paarung
 		}
 
 		$optionen = array();
-		$spieler = $db->execute('SELECT id, pid, rang, titel, nachname, vorname, dwz FROM tl_schachligen_spieler WHERE pid IN ('.implode(',', array_keys($mannschaften)).') ORDER BY rang, nachname');
+		$spieler = $db->execute('SELECT id, pid, rang, titel, akadTitel, nachname, vorname, dwz FROM tl_schachligen_spieler WHERE pid IN ('.implode(',', array_keys($mannschaften)).') ORDER BY rang, nachname');
 
 		while ($spieler->next())
 		{
 			$gruppe = $mannschaften[(int) $spieler->pid];
-			$name = trim(($spieler->titel ? $spieler->titel.' ' : '').$spieler->nachname.('' !== (string) $spieler->vorname ? ', '.$spieler->vorname : ''));
+			$name = Format::spielerBackend($spieler->row());
 			$optionen[$gruppe][(int) $spieler->id] = $spieler->rang.'. '.$name.((int) $spieler->dwz > 0 ? ' ('.$spieler->dwz.')' : '');
 		}
 

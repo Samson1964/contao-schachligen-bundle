@@ -1,0 +1,62 @@
+<?php
+/*
+ * Tabelle einer Staffel im Backend (&key=tabelle im Ligenbaum).
+ *
+ * $this->zeilen kommt aus Auswertung::tabelle(), je Zeile ergänzt um marke
+ * (Auswertung::platzMarke()) und unveroeffentlicht.
+ */
+use Schachbulle\ContaoSchachligenBundle\Module\Schachligen;
+
+$t = $this->texte;
+$s = $this->sprache;
+$farben = array('auf' => 'rgba(40,160,70,.15)', 'ab' => 'rgba(200,50,50,.13)');
+?>
+<div id="tl_buttons">
+  <a href="<?= $this->zurueck ?>" class="header_back" title="<?= $GLOBALS['TL_LANG']['MSC']['backBTTitle'] ?? '' ?>"><?= $GLOBALS['TL_LANG']['MSC']['backBT'] ?? 'Zurück' ?></a>
+</div>
+
+<div class="tl_listing_container" style="padding:0 15px 15px">
+  <?php if (!$this->zeilen): ?>
+    <p class="tl_info"><?= $s['tabelleKeineStaffel'] ?? '' ?></p>
+  <?php else: ?>
+    <h2 style="margin:12px 0 4px"><?= $this->titel ?></h2>
+    <p class="tl_help tl_tip" style="margin:0 0 12px"><?= $s['tabelleHinweis'] ?? '' ?> <?= sprintf($s['tabelleStand'] ?? '%d / %d', $this->gespielt, $this->paarungen) ?></p>
+
+    <table class="tl_listing" style="width:auto">
+      <thead>
+        <tr>
+          <th class="tl_folder_tlist"><?= $t['rangKurz'] ?></th>
+          <th class="tl_folder_tlist"><?= $t['mannschaft'] ?></th>
+          <th class="tl_folder_tlist" title="<?= $t['spieleLang'] ?>"><?= $t['spiele'] ?></th>
+          <th class="tl_folder_tlist" title="<?= $t['siegeLang'] ?>"><?= $t['siege'] ?></th>
+          <th class="tl_folder_tlist" title="<?= $t['remisLang'] ?>"><?= $t['remis'] ?></th>
+          <th class="tl_folder_tlist" title="<?= $t['niederlagenLang'] ?>"><?= $t['niederlagen'] ?></th>
+          <th class="tl_folder_tlist" title="<?= $t['mpLang'] ?>"><?= $t['mp'] ?></th>
+          <th class="tl_folder_tlist" title="<?= $t['bpLang'] ?>"><?= $t['bp'] ?></th>
+          <?php if ($this->berliner): ?><th class="tl_folder_tlist" title="<?= $t['bwLang'] ?>"><?= $t['bw'] ?></th><?php endif; ?>
+        </tr>
+      </thead>
+      <tbody>
+        <?php foreach ($this->zeilen as $z): ?>
+          <?php $stil = isset($farben[$z['marke']['farbe']]) ? 'background:'.$farben[$z['marke']['farbe']] : ''; ?>
+          <tr>
+            <td class="tl_file_list" style="<?= $stil ?>"><?= null === $z['rang'] ? '–' : $z['rang'].'.' ?></td>
+            <td class="tl_file_list" style="<?= $stil ?>">
+              <?= $z['title'] ?>
+              <?php if ($z['zurueckgezogen']): ?> <span style="color:#999">(<?= $t['zurueckgezogen'] ?>)</span><?php endif; ?>
+              <?php if ('' !== $z['marke']['ausgang']): ?> <span style="color:#999">(<?= $t['ausgaenge'][$z['marke']['ausgang']] ?? '' ?>)</span><?php endif; ?>
+              <?php if ($z['unveroeffentlicht']): ?> <span style="color:#c33">(<?= $GLOBALS['TL_LANG']['MSC']['unpublished'] ?? 'unveröffentlicht' ?>)</span><?php endif; ?>
+            </td>
+            <td class="tl_file_list" style="text-align:right;<?= $stil ?>"><?= $z['spiele'] ?></td>
+            <td class="tl_file_list" style="text-align:right;<?= $stil ?>"><?= $z['siege'] ?></td>
+            <td class="tl_file_list" style="text-align:right;<?= $stil ?>"><?= $z['remis'] ?></td>
+            <td class="tl_file_list" style="text-align:right;<?= $stil ?>"><?= $z['niederlagen'] ?></td>
+            <td class="tl_file_list" style="text-align:right;<?= $stil ?>"><?= Schachligen::punkte($z['mp']) ?>:<?= Schachligen::punkte($z['mpGegen']) ?></td>
+            <td class="tl_file_list" style="text-align:right;<?= $stil ?>"><?= Schachligen::punkte($z['bp']) ?></td>
+            <?php if ($this->berliner): ?><td class="tl_file_list" style="text-align:right;<?= $stil ?>"><?= Schachligen::punkte($z['bw']) ?></td><?php endif; ?>
+          </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+  <?php endif; ?>
+</div>

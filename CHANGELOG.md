@@ -1,5 +1,23 @@
 # Schachligen-Bundle – Changelog
 
+## Version 0.4.0 (2026-12-16)
+
+* Add: Spieler haben ein Feld für den akademischen Titel; er steht in allen Ausgaben vor dem Vornamen, im Backend hinter ihm (#1)
+* Add: Migration übernimmt „Dr.“ und „Prof. Dr.“ samt Zusätzen vom Anfang des Vornamens in das neue Feld (#1)
+* Add: Spieler haben ein Feld für die Föderation (FIDE-Ländercode, wird groß geschrieben); der Modulschalter „Föderation anzeigen“ zeigt sie in Meldelisten und Einzelergebnissen (#1)
+* Add: Prüfungen beim Speichern einer Paarung – Fehler verhindern das Speichern (gleiche Mannschaft, doppelte Ansetzung, Spieler doppelt oder zweimal in einer Runde), Warnungen weisen auf fehlende Ergebnisse oder Spieler, abweichende Brettreihenfolge und mögliche Doppeleinsätze ohne Datum hin (#1)
+* Add: Feld „Ausgang der Saison“ je Mannschaft (Aufsteiger, Absteiger, Verzicht auf Aufstieg, Rückzug); hat Vorrang vor der Platzregel und erscheint in der Tabelle hinter dem Namen (#1)
+* Add: Tabelle je Staffel im Backend, mit unveröffentlichten Mannschaften und Paarungen (Template `be_schachligen_tabelle`) (#1)
+* Add: CSV-Import der Meldelisten in der Mannschaftsliste einer Staffel; unbekannte Mannschaften werden angelegt, vorhandene Spieler (gleiche Rangnummer) aktualisiert (#1)
+* Add: CSV-Import der Paarungen samt Brettern und Ergebnissen in der Paarungsliste; Spieler über die Rangnummer, Ersatzspieler aus tieferen Mannschaften, dieselben Prüfungen wie in der Maske (#1)
+* Add: Beide Importe lassen sich erst prüfen, ohne etwas zu speichern (Template `be_schachligen_import`) (#1)
+* Add: Partien (PGN) je Paarung; sie werden den Brettern zugeordnet und lassen sich aus den Einzelergebnissen einzeln oder gesammelt herunterladen (#1)
+* Change: Der Termin einer Runde kommt aus den Rundenterminen der Staffel, sonst aus dem häufigsten Datum ihrer Paarungen statt aus der ersten Paarung (#1)
+
+Nach dem Update die Datenbank aktualisieren (`contao:migrate` oder Contao Manager): neue Spalten `tl_schachligen_spieler.akadTitel`, `tl_schachligen_spieler.land`, `tl_schachligen_mannschaft.ausgang`, `tl_schachligen_paarung.pgn` und `tl_module.schachligen_land`; danach läuft die Titel-Migration.
+
+Der im Ticket vorgeschlagene Abgleich mit DeWIS ist nicht enthalten.
+
 ## Version 0.3.0 (2026-12-16)
 
 * Add: Eine Staffel je Seite mit Liganavigation (Kurztitel in Baumreihenfolge, Gliederungsknoten als Beschriftung, eigenes Template `schachligen_ligennavigation`) (#2)
